@@ -12,6 +12,9 @@ env/
 # Jupyter
 .jupyter/
 
+# Course runtime cache
+.course-cache/
+
 # OS/editor files
 .DS_Store
 Thumbs.db
@@ -34,4 +37,3 @@ data/processed/
 # Generated figures can be selectively added if needed
 figures/*
 !figures/.gitkeep
-

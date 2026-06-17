@@ -6,6 +6,8 @@ import importlib
 import platform
 import sys
 
+from course_helpers import setup_course_environment
+
 
 PACKAGES = [
     "argopy",
@@ -22,8 +24,11 @@ PACKAGES = [
 
 
 def main() -> int:
+    project_root = setup_course_environment()
+
     print("Python:", sys.version.replace("\n", " "))
     print("Platform:", platform.platform())
+    print("Project root:", project_root)
     print()
 
     failed: list[str] = []
@@ -52,4 +57,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

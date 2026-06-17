@@ -1,0 +1,220 @@
+"""Shared helpers for the AdriaClimPlus Argo hands-on notebooks."""
+
+from __future__ import annotations
+
+import os
+import tempfile
+from pathlib import Path
+from typing import Any
+
+
+SAMPLE_CORE_PROFILES = "core_argo_teaching_sample.csv"
+
+
+def find_project_root(start: str | Path | None = None) -> Path:
+    """Find the repository root from a notebook or script location."""
+    current = Path(start or Path.cwd()).resolve()
+    for candidate in [current, *current.parents]:
+        if (candidate / "environment.yml").exists() and (candidate / "notebooks").exists():
+            return candidate
+    return current
+
+
+def _writable_cache_root(project_root: Path) -> Path:
+    preferred = project_root / ".course-cache"
+    try:
+        preferred.mkdir(parents=True, exist_ok=True)
+        test_file = preferred / ".write-test"
+        test_file.write_text("ok", encoding="utf-8")
+        test_file.unlink()
+        return preferred
+    except OSError:
+        fallback = Path(tempfile.gettempdir()) / "adriaclimplus-argo-cache"
+        fallback.mkdir(parents=True, exist_ok=True)
+        return fallback
+
+
+def setup_course_environment(project_root: str | Path | None = None) -> Path:
+    """Configure writable cache directories for notebooks and ArgoPy."""
+    root = find_project_root(project_root)
+    cache_root = _writable_cache_root(root)
+
+    mpl_cache = cache_root / "matplotlib"
+    xdg_cache = cache_root / "xdg"
+    argopy_cache = cache_root / "argopy"
+    for path in [mpl_cache, xdg_cache, argopy_cache]:
+        path.mkdir(parents=True, exist_ok=True)
+
+    os.environ.setdefault("MPLCONFIGDIR", str(mpl_cache))
+    os.environ.setdefault("XDG_CACHE_HOME", str(xdg_cache))
+
+    try:
+        import argopy
+
+        argopy.set_options(cachedir=str(argopy_cache))
+    except Exception:
+        # The import check notebook reports package failures separately.
+        pass
+
+    return root
+
+
+def sample_core_profiles_path(project_root: str | Path | None = None) -> Path:
+    root = find_project_root(project_root)
+    return root / "data" / "sample" / SAMPLE_CORE_PROFILES
+
+
+def load_sample_core_profiles(project_root: str | Path | None = None):
+    """Load the small offline teaching sample used when live data fail."""
+    import pandas as pd
+
+    path = sample_core_profiles_path(project_root)
+    df = pd.read_csv(path, parse_dates=["TIME"])
+    return normalise_core_profile_dataframe(df)
+
+
+def try_fetch_core_profiles(
+    box: list[Any],
+    project_root: str | Path | None = None,
+    src: str | None = None,
+) -> tuple[Any | None, str]:
+    """Try a live ArgoPy core profile request and return a dataframe if it works."""
+    setup_course_environment(project_root)
+
+    try:
+        from argopy import DataFetcher as ArgoDataFetcher
+
+        fetcher_kwargs = {}
+        if src is not None:
+            fetcher_kwargs["src"] = src
+        ds = ArgoDataFetcher(**fetcher_kwargs).region(box).to_xarray()
+        df = argo_dataset_to_dataframe(ds)
+    except Exception as exc:
+        return None, f"Live ArgoPy request failed: {type(exc).__name__}: {exc}"
+
+    if df.empty:
+        return None, "Live ArgoPy request returned no rows."
+    return df, f"Live ArgoPy request succeeded with {len(df):,} measurement rows."
+
+
+def load_core_profiles_with_fallback(
+    box: list[Any],
+    project_root: str | Path | None = None,
+    src: str | None = None,
+) -> tuple[Any, str]:
+    """Load live Argo data if possible, otherwise load the offline sample."""
+    live_df, message = try_fetch_core_profiles(box=box, project_root=project_root, src=src)
+    if live_df is not None:
+        return live_df, message
+
+    sample_df = load_sample_core_profiles(project_root)
+    fallback = (
+        f"{message}\n"
+        f"Using offline teaching sample: data/sample/{SAMPLE_CORE_PROFILES} "
+        f"({len(sample_df):,} measurement rows)."
+    )
+    return sample_df, fallback
+
+
+def argo_dataset_to_dataframe(ds: Any):
+    """Convert an ArgoPy xarray Dataset to a tidy dataframe."""
+    keep = [
+        "PLATFORM_NUMBER",
+        "CYCLE_NUMBER",
+        "TIME",
+        "LATITUDE",
+        "LONGITUDE",
+        "PRES",
+        "TEMP",
+        "PSAL",
+        "PRES_QC",
+        "TEMP_QC",
+        "PSAL_QC",
+    ]
+    available = [name for name in keep if name in ds]
+    df = ds[available].to_dataframe().reset_index(drop=True)
+    return normalise_core_profile_dataframe(df)
+
+
+def normalise_core_profile_dataframe(df: Any):
+    """Standardize dtypes and sorting for profile tables."""
+    import pandas as pd
+
+    result = df.copy()
+    result["TIME"] = pd.to_datetime(result["TIME"])
+    result["PLATFORM_NUMBER"] = result["PLATFORM_NUMBER"].astype(str)
+    result["CYCLE_NUMBER"] = result["CYCLE_NUMBER"].astype(int)
+    for column in ["PRES", "TEMP", "PSAL", "LATITUDE", "LONGITUDE"]:
+        if column in result:
+            result[column] = pd.to_numeric(result[column], errors="coerce")
+    return result.sort_values(["PLATFORM_NUMBER", "CYCLE_NUMBER", "PRES"]).reset_index(drop=True)
+
+
+def profile_summary(df: Any):
+    """Return one row per profile with location, time, and point count."""
+    grouped = df.groupby(["PLATFORM_NUMBER", "CYCLE_NUMBER"], as_index=False)
+    summary = grouped.agg(
+        TIME=("TIME", "first"),
+        LATITUDE=("LATITUDE", "first"),
+        LONGITUDE=("LONGITUDE", "first"),
+        N_LEVELS=("PRES", "count"),
+        PRES_MIN=("PRES", "min"),
+        PRES_MAX=("PRES", "max"),
+    )
+    return summary.sort_values(["PLATFORM_NUMBER", "CYCLE_NUMBER"]).reset_index(drop=True)
+
+
+def select_profile(
+    df: Any,
+    platform_number: str | None = None,
+    cycle_number: int | None = None,
+):
+    """Select one profile by platform/cycle, or return the first available profile."""
+    summary = profile_summary(df)
+    if platform_number is None or cycle_number is None:
+        first = summary.iloc[0]
+        platform_number = str(first["PLATFORM_NUMBER"])
+        cycle_number = int(first["CYCLE_NUMBER"])
+
+    mask = (df["PLATFORM_NUMBER"].astype(str) == str(platform_number)) & (
+        df["CYCLE_NUMBER"].astype(int) == int(cycle_number)
+    )
+    return df.loc[mask].sort_values("PRES").reset_index(drop=True)
+
+
+def surface_salinity_anomalies(
+    df: Any,
+    surface_range: tuple[float, float] = (0, 10),
+    reference_range: tuple[float, float] = (20, 50),
+) -> Any:
+    """Compute a simple near-surface salinity anomaly for each profile."""
+    import pandas as pd
+
+    rows: list[dict[str, Any]] = []
+    for (platform, cycle), profile in df.groupby(["PLATFORM_NUMBER", "CYCLE_NUMBER"]):
+        surface = profile.loc[
+            profile["PRES"].between(surface_range[0], surface_range[1]), "PSAL"
+        ].median()
+        reference = profile.loc[
+            profile["PRES"].between(reference_range[0], reference_range[1]), "PSAL"
+        ].median()
+        summary_row = {
+            "PLATFORM_NUMBER": str(platform),
+            "CYCLE_NUMBER": int(cycle),
+            "TIME": profile["TIME"].iloc[0],
+            "LATITUDE": profile["LATITUDE"].iloc[0],
+            "LONGITUDE": profile["LONGITUDE"].iloc[0],
+            "SURFACE_PSAL": surface,
+            "REFERENCE_PSAL": reference,
+            "SURFACE_MINUS_REFERENCE_PSAL": surface - reference,
+        }
+        rows.append(summary_row)
+
+    return pd.DataFrame(rows).sort_values(
+        "SURFACE_MINUS_REFERENCE_PSAL", ascending=False
+    ).reset_index(drop=True)
+
+
+def describe_source(source_message: str) -> None:
+    """Print a compact data-source message in notebooks."""
+    print(source_message)

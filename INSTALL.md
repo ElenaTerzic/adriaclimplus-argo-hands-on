@@ -107,6 +107,7 @@ The check should:
 
 - import the required libraries;
 - print Python and package versions;
+- configure a writable course cache for ArgoPy and plotting;
 - create a simple plot;
 - optionally perform a small ArgoPy data request if internet access is available.
 
@@ -142,6 +143,8 @@ Use Miniforge Prompt or Anaconda Prompt. Avoid spaces and special characters in 
 
 This can happen because Argo servers, ERDDAP, or the local network are temporarily slow. During the school, we will also provide a small offline sample dataset in `data/sample/`.
 
+The first notebooks automatically fall back to this sample if the live request fails.
+
 ## What To Send If You Need Help
 
 Please send:
@@ -154,4 +157,3 @@ Please send:
 ```bash
 python scripts/check_environment.py
 ```
-
