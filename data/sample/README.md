@@ -2,7 +2,7 @@
 
 Place small pre-downloaded files here for classroom use.
 
-The current `core_argo_teaching_sample.csv` file is a synthetic teaching fallback with Argo-like columns. It exists to keep the first notebooks runnable without internet access. Replace or supplement it with real pre-downloaded Argo/BGC-Argo samples before the school.
+The current `core_argo_teaching_sample.csv` and `bgc_argo_teaching_sample.csv` files are synthetic teaching fallbacks with Argo-like columns. They exist to keep the first notebooks runnable without internet access. Replace or supplement them with real pre-downloaded Argo/BGC-Argo samples before the school.
 
 Suggested samples:
 

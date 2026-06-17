@@ -16,6 +16,6 @@ data/
 
 Keep only small sample files in GitHub. Larger Argo, BGC-Argo, CMEMS, or model output files should be hosted externally, for example on Zenodo, OSF, institutional storage, or a shared drive.
 
-The repository includes `data/sample/core_argo_teaching_sample.csv`, a tiny Argo-like teaching sample. It is not an official Argo observation and should not be used as scientific evidence.
+The repository includes tiny Argo-like teaching samples in `data/sample/`. They are not official Argo observations and should not be used as scientific evidence.
 
 Before the school, prepare at least one offline real-data sample so the notebooks can run even if live data access is slow.

@@ -9,6 +9,8 @@ from typing import Any
 
 
 SAMPLE_CORE_PROFILES = "core_argo_teaching_sample.csv"
+SAMPLE_BGC_PROFILES = "bgc_argo_teaching_sample.csv"
+BGC_VARIABLES = ("CHLA", "BBP700", "DOXY", "NITRATE")
 
 
 def find_project_root(start: str | Path | None = None) -> Path:
@@ -64,6 +66,11 @@ def sample_core_profiles_path(project_root: str | Path | None = None) -> Path:
     return root / "data" / "sample" / SAMPLE_CORE_PROFILES
 
 
+def sample_bgc_profiles_path(project_root: str | Path | None = None) -> Path:
+    root = find_project_root(project_root)
+    return root / "data" / "sample" / SAMPLE_BGC_PROFILES
+
+
 def load_sample_core_profiles(project_root: str | Path | None = None):
     """Load the small offline teaching sample used when live data fail."""
     import pandas as pd
@@ -71,6 +78,15 @@ def load_sample_core_profiles(project_root: str | Path | None = None):
     path = sample_core_profiles_path(project_root)
     df = pd.read_csv(path, parse_dates=["TIME"])
     return normalise_core_profile_dataframe(df)
+
+
+def load_sample_bgc_profiles(project_root: str | Path | None = None):
+    """Load the small offline BGC teaching sample used when live data fail."""
+    import pandas as pd
+
+    path = sample_bgc_profiles_path(project_root)
+    df = pd.read_csv(path, parse_dates=["TIME"])
+    return normalise_bgc_profile_dataframe(df)
 
 
 def try_fetch_core_profiles(
@@ -97,6 +113,28 @@ def try_fetch_core_profiles(
     return df, f"Live ArgoPy request succeeded with {len(df):,} measurement rows."
 
 
+def try_fetch_bgc_profiles(
+    box: list[Any],
+    params: list[str] | tuple[str, ...] = BGC_VARIABLES,
+    project_root: str | Path | None = None,
+    src: str = "erddap",
+) -> tuple[Any | None, str]:
+    """Try a live ArgoPy BGC request and return a dataframe if it works."""
+    setup_course_environment(project_root)
+
+    try:
+        from argopy import DataFetcher as ArgoDataFetcher
+
+        ds = ArgoDataFetcher(src=src, ds="bgc", params=list(params)).region(box).to_xarray()
+        df = bgc_dataset_to_dataframe(ds, params=params)
+    except Exception as exc:
+        return None, f"Live BGC-Argo request failed: {type(exc).__name__}: {exc}"
+
+    if df.empty:
+        return None, "Live BGC-Argo request returned no rows."
+    return df, f"Live BGC-Argo request succeeded with {len(df):,} measurement rows."
+
+
 def load_core_profiles_with_fallback(
     box: list[Any],
     project_root: str | Path | None = None,
@@ -111,6 +149,31 @@ def load_core_profiles_with_fallback(
     fallback = (
         f"{message}\n"
         f"Using offline teaching sample: data/sample/{SAMPLE_CORE_PROFILES} "
+        f"({len(sample_df):,} measurement rows)."
+    )
+    return sample_df, fallback
+
+
+def load_bgc_profiles_with_fallback(
+    box: list[Any],
+    params: list[str] | tuple[str, ...] = BGC_VARIABLES,
+    project_root: str | Path | None = None,
+    src: str = "erddap",
+) -> tuple[Any, str]:
+    """Load live BGC-Argo data if possible, otherwise load the offline sample."""
+    live_df, message = try_fetch_bgc_profiles(
+        box=box,
+        params=params,
+        project_root=project_root,
+        src=src,
+    )
+    if live_df is not None:
+        return live_df, message
+
+    sample_df = load_sample_bgc_profiles(project_root)
+    fallback = (
+        f"{message}\n"
+        f"Using offline teaching sample: data/sample/{SAMPLE_BGC_PROFILES} "
         f"({len(sample_df):,} measurement rows)."
     )
     return sample_df, fallback
@@ -136,6 +199,26 @@ def argo_dataset_to_dataframe(ds: Any):
     return normalise_core_profile_dataframe(df)
 
 
+def bgc_dataset_to_dataframe(ds: Any, params: list[str] | tuple[str, ...] = BGC_VARIABLES):
+    """Convert an ArgoPy BGC xarray Dataset to a tidy dataframe."""
+    metadata = [
+        "PLATFORM_NUMBER",
+        "CYCLE_NUMBER",
+        "TIME",
+        "LATITUDE",
+        "LONGITUDE",
+        "PRES",
+        "PRES_QC",
+    ]
+    requested = []
+    for parameter in params:
+        requested.extend([parameter, f"{parameter}_QC"])
+
+    available = [name for name in [*metadata, *requested] if name in ds]
+    df = ds[available].to_dataframe().reset_index(drop=True)
+    return normalise_bgc_profile_dataframe(df)
+
+
 def normalise_core_profile_dataframe(df: Any):
     """Standardize dtypes and sorting for profile tables."""
     import pandas as pd
@@ -147,6 +230,23 @@ def normalise_core_profile_dataframe(df: Any):
     for column in ["PRES", "TEMP", "PSAL", "LATITUDE", "LONGITUDE"]:
         if column in result:
             result[column] = pd.to_numeric(result[column], errors="coerce")
+    return result.sort_values(["PLATFORM_NUMBER", "CYCLE_NUMBER", "PRES"]).reset_index(drop=True)
+
+
+def normalise_bgc_profile_dataframe(df: Any):
+    """Standardize dtypes and sorting for BGC profile tables."""
+    import pandas as pd
+
+    result = df.copy()
+    result["TIME"] = pd.to_datetime(result["TIME"])
+    result["PLATFORM_NUMBER"] = result["PLATFORM_NUMBER"].astype(str)
+    result["CYCLE_NUMBER"] = result["CYCLE_NUMBER"].astype(int)
+
+    numeric_columns = ["PRES", "LATITUDE", "LONGITUDE", *BGC_VARIABLES]
+    for column in numeric_columns:
+        if column in result:
+            result[column] = pd.to_numeric(result[column], errors="coerce")
+
     return result.sort_values(["PLATFORM_NUMBER", "CYCLE_NUMBER", "PRES"]).reset_index(drop=True)
 
 
@@ -247,3 +347,12 @@ def surface_salinity_anomalies(
 def describe_source(source_message: str) -> None:
     """Print a compact data-source message in notebooks."""
     print(source_message)
+
+
+def available_bgc_variables(df: Any, variables: tuple[str, ...] = BGC_VARIABLES) -> list[str]:
+    """Return BGC variables present in a dataframe with at least one finite value."""
+    available: list[str] = []
+    for variable in variables:
+        if variable in df and df[variable].notna().any():
+            available.append(variable)
+    return available
