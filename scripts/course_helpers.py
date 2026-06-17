@@ -182,6 +182,29 @@ def select_profile(
     return df.loc[mask].sort_values("PRES").reset_index(drop=True)
 
 
+def filter_good_qc(
+    df: Any,
+    variables: tuple[str, ...] = ("PRES", "TEMP", "PSAL"),
+    good_flags: tuple[str, ...] = ("1", "2"),
+) -> Any:
+    """Keep rows where available QC flags are marked good or probably good."""
+    result = df.copy()
+    mask = None
+
+    for variable in variables:
+        qc_column = f"{variable}_QC"
+        if qc_column not in result:
+            continue
+
+        qc_values = result[qc_column].astype(str).str.strip()
+        variable_mask = qc_values.isin(good_flags)
+        mask = variable_mask if mask is None else (mask & variable_mask)
+
+    if mask is None:
+        return result.reset_index(drop=True)
+    return result.loc[mask].reset_index(drop=True)
+
+
 def surface_salinity_anomalies(
     df: Any,
     surface_range: tuple[float, float] = (0, 10),
@@ -192,25 +215,31 @@ def surface_salinity_anomalies(
 
     rows: list[dict[str, Any]] = []
     for (platform, cycle), profile in df.groupby(["PLATFORM_NUMBER", "CYCLE_NUMBER"]):
-        surface = profile.loc[
+        surface_values = profile.loc[
             profile["PRES"].between(surface_range[0], surface_range[1]), "PSAL"
-        ].median()
-        reference = profile.loc[
+        ].dropna()
+        reference_values = profile.loc[
             profile["PRES"].between(reference_range[0], reference_range[1]), "PSAL"
-        ].median()
+        ].dropna()
+        surface = surface_values.median()
+        reference = reference_values.median()
         summary_row = {
             "PLATFORM_NUMBER": str(platform),
             "CYCLE_NUMBER": int(cycle),
             "TIME": profile["TIME"].iloc[0],
             "LATITUDE": profile["LATITUDE"].iloc[0],
             "LONGITUDE": profile["LONGITUDE"].iloc[0],
+            "N_SURFACE": int(surface_values.count()),
+            "N_REFERENCE": int(reference_values.count()),
             "SURFACE_PSAL": surface,
             "REFERENCE_PSAL": reference,
             "SURFACE_MINUS_REFERENCE_PSAL": surface - reference,
         }
         rows.append(summary_row)
 
-    return pd.DataFrame(rows).sort_values(
+    result = pd.DataFrame(rows)
+    result["VALID_METRIC"] = result["SURFACE_MINUS_REFERENCE_PSAL"].notna()
+    return result.sort_values(
         "SURFACE_MINUS_REFERENCE_PSAL", ascending=False
     ).reset_index(drop=True)
 
