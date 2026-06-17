@@ -305,6 +305,27 @@ def filter_good_qc(
     return result.loc[mask].reset_index(drop=True)
 
 
+def filter_bgc_variable(
+    df: Any,
+    variable: str,
+    good_flags: tuple[str, ...] = ("1", "2"),
+) -> Any:
+    """Return rows with finite data and acceptable QC for one BGC variable."""
+    result = df.copy()
+    if variable not in result:
+        return result.iloc[0:0].reset_index(drop=True)
+
+    mask = result[variable].notna()
+
+    for qc_column in ("PRES_QC", f"{variable}_QC"):
+        if qc_column not in result:
+            continue
+        qc_values = result[qc_column].astype(str).str.strip()
+        mask = mask & qc_values.isin(good_flags)
+
+    return result.loc[mask].reset_index(drop=True)
+
+
 def surface_salinity_anomalies(
     df: Any,
     surface_range: tuple[float, float] = (0, 10),
