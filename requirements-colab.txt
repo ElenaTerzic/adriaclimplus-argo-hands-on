@@ -1,0 +1,17 @@
+argopy
+xarray
+pandas
+numpy
+scipy
+netCDF4
+h5netcdf
+erddapy
+matplotlib
+gsw
+cmocean
+seaborn
+dask
+tqdm
+requests
+pooch
+

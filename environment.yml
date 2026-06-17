@@ -1,0 +1,26 @@
+name: adriaclimplus-argo
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - argopy
+  - jupyterlab
+  - notebook
+  - ipykernel
+  - numpy
+  - pandas
+  - xarray
+  - scipy
+  - netcdf4
+  - h5netcdf
+  - erddapy
+  - matplotlib
+  - cartopy
+  - gsw
+  - cmocean
+  - seaborn
+  - dask
+  - tqdm
+  - requests
+  - pooch
+

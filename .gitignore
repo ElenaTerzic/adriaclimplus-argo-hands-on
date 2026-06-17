@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Environments
+.venv/
+venv/
+env/
+*.egg-info/
+
+# Jupyter
+.jupyter/
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Large generated data and outputs
+data/raw/
+data/interim/
+data/processed/
+*.nc
+*.zarr/
+*.h5
+*.hdf
+
+# Keep small curated samples if explicitly added under data/sample/
+!data/sample/
+!data/sample/README.md
+
+# Generated figures can be selectively added if needed
+figures/*
+!figures/.gitkeep
+
