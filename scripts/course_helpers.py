@@ -36,7 +36,11 @@ def _writable_cache_root(project_root: Path) -> Path:
         return fallback
 
 
-def setup_course_environment(project_root: str | Path | None = None) -> Path:
+def setup_course_environment(
+    project_root: str | Path | None = None,
+    api_timeout: int | None = None,
+    trust_env: bool | None = None,
+) -> Path:
     """Configure writable cache directories for notebooks and ArgoPy."""
     root = find_project_root(project_root)
     cache_root = _writable_cache_root(root)
@@ -53,7 +57,12 @@ def setup_course_environment(project_root: str | Path | None = None) -> Path:
     try:
         import argopy
 
-        argopy.set_options(cachedir=str(argopy_cache))
+        options: dict[str, Any] = {"cachedir": str(argopy_cache)}
+        if api_timeout is not None:
+            options["api_timeout"] = int(api_timeout)
+        if trust_env is not None:
+            options["trust_env"] = bool(trust_env)
+        argopy.set_options(**options)
     except Exception:
         # The import check notebook reports package failures separately.
         pass
@@ -93,9 +102,11 @@ def try_fetch_core_profiles(
     box: list[Any],
     project_root: str | Path | None = None,
     src: str | None = None,
+    api_timeout: int | None = None,
+    trust_env: bool | None = None,
 ) -> tuple[Any | None, str]:
     """Try a live ArgoPy core profile request and return a dataframe if it works."""
-    setup_course_environment(project_root)
+    setup_course_environment(project_root, api_timeout=api_timeout, trust_env=trust_env)
 
     try:
         from argopy import DataFetcher as ArgoDataFetcher
@@ -118,9 +129,11 @@ def try_fetch_bgc_profiles(
     params: list[str] | tuple[str, ...] = BGC_VARIABLES,
     project_root: str | Path | None = None,
     src: str = "erddap",
+    api_timeout: int | None = None,
+    trust_env: bool | None = None,
 ) -> tuple[Any | None, str]:
     """Try a live ArgoPy BGC request and return a dataframe if it works."""
-    setup_course_environment(project_root)
+    setup_course_environment(project_root, api_timeout=api_timeout, trust_env=trust_env)
 
     try:
         from argopy import DataFetcher as ArgoDataFetcher
@@ -139,9 +152,17 @@ def load_core_profiles_with_fallback(
     box: list[Any],
     project_root: str | Path | None = None,
     src: str | None = None,
+    api_timeout: int | None = None,
+    trust_env: bool | None = None,
 ) -> tuple[Any, str]:
     """Load live Argo data if possible, otherwise load the offline sample."""
-    live_df, message = try_fetch_core_profiles(box=box, project_root=project_root, src=src)
+    live_df, message = try_fetch_core_profiles(
+        box=box,
+        project_root=project_root,
+        src=src,
+        api_timeout=api_timeout,
+        trust_env=trust_env,
+    )
     if live_df is not None:
         return live_df, message
 
@@ -159,6 +180,8 @@ def load_bgc_profiles_with_fallback(
     params: list[str] | tuple[str, ...] = BGC_VARIABLES,
     project_root: str | Path | None = None,
     src: str = "erddap",
+    api_timeout: int | None = None,
+    trust_env: bool | None = None,
 ) -> tuple[Any, str]:
     """Load live BGC-Argo data if possible, otherwise load the offline sample."""
     live_df, message = try_fetch_bgc_profiles(
@@ -166,6 +189,8 @@ def load_bgc_profiles_with_fallback(
         params=params,
         project_root=project_root,
         src=src,
+        api_timeout=api_timeout,
+        trust_env=trust_env,
     )
     if live_df is not None:
         return live_df, message
