@@ -148,6 +148,56 @@ def try_fetch_bgc_profiles(
     return df, f"Live BGC-Argo request succeeded with {len(df):,} measurement rows."
 
 
+def try_fetch_core_float(
+    wmo: int | str,
+    project_root: str | Path | None = None,
+    src: str | None = None,
+    api_timeout: int | None = None,
+    trust_env: bool | None = None,
+) -> tuple[Any | None, str]:
+    """Try a live ArgoPy core request for one float."""
+    setup_course_environment(project_root, api_timeout=api_timeout, trust_env=trust_env)
+
+    try:
+        from argopy import DataFetcher as ArgoDataFetcher
+
+        fetcher_kwargs = {}
+        if src is not None:
+            fetcher_kwargs["src"] = src
+        ds = ArgoDataFetcher(**fetcher_kwargs).float(int(wmo)).to_xarray()
+        df = argo_dataset_to_dataframe(ds)
+    except Exception as exc:
+        return None, f"Live ArgoPy float {wmo} request failed: {type(exc).__name__}: {exc}"
+
+    if df.empty:
+        return None, f"Live ArgoPy float {wmo} request returned no rows."
+    return df, f"Live ArgoPy float {wmo} request succeeded with {len(df):,} measurement rows."
+
+
+def try_fetch_bgc_float(
+    wmo: int | str,
+    params: list[str] | tuple[str, ...] = BGC_VARIABLES,
+    project_root: str | Path | None = None,
+    src: str = "erddap",
+    api_timeout: int | None = None,
+    trust_env: bool | None = None,
+) -> tuple[Any | None, str]:
+    """Try a live ArgoPy BGC request for one float."""
+    setup_course_environment(project_root, api_timeout=api_timeout, trust_env=trust_env)
+
+    try:
+        from argopy import DataFetcher as ArgoDataFetcher
+
+        ds = ArgoDataFetcher(src=src, ds="bgc", params=list(params)).float(int(wmo)).to_xarray()
+        df = bgc_dataset_to_dataframe(ds, params=params)
+    except Exception as exc:
+        return None, f"Live BGC-Argo float {wmo} request failed: {type(exc).__name__}: {exc}"
+
+    if df.empty:
+        return None, f"Live BGC-Argo float {wmo} request returned no rows."
+    return df, f"Live BGC-Argo float {wmo} request succeeded with {len(df):,} measurement rows."
+
+
 def load_core_profiles_with_fallback(
     box: list[Any],
     project_root: str | Path | None = None,
@@ -158,6 +208,33 @@ def load_core_profiles_with_fallback(
     """Load live Argo data if possible, otherwise load the offline sample."""
     live_df, message = try_fetch_core_profiles(
         box=box,
+        project_root=project_root,
+        src=src,
+        api_timeout=api_timeout,
+        trust_env=trust_env,
+    )
+    if live_df is not None:
+        return live_df, message
+
+    sample_df = load_sample_core_profiles(project_root)
+    fallback = (
+        f"{message}\n"
+        f"Using offline teaching sample: data/sample/{SAMPLE_CORE_PROFILES} "
+        f"({len(sample_df):,} measurement rows)."
+    )
+    return sample_df, fallback
+
+
+def load_core_float_with_fallback(
+    wmo: int | str,
+    project_root: str | Path | None = None,
+    src: str | None = None,
+    api_timeout: int | None = None,
+    trust_env: bool | None = None,
+) -> tuple[Any, str]:
+    """Load live Argo data for one float if possible, otherwise load the offline sample."""
+    live_df, message = try_fetch_core_float(
+        wmo=wmo,
         project_root=project_root,
         src=src,
         api_timeout=api_timeout,
@@ -186,6 +263,35 @@ def load_bgc_profiles_with_fallback(
     """Load live BGC-Argo data if possible, otherwise load the offline sample."""
     live_df, message = try_fetch_bgc_profiles(
         box=box,
+        params=params,
+        project_root=project_root,
+        src=src,
+        api_timeout=api_timeout,
+        trust_env=trust_env,
+    )
+    if live_df is not None:
+        return live_df, message
+
+    sample_df = load_sample_bgc_profiles(project_root)
+    fallback = (
+        f"{message}\n"
+        f"Using offline teaching sample: data/sample/{SAMPLE_BGC_PROFILES} "
+        f"({len(sample_df):,} measurement rows)."
+    )
+    return sample_df, fallback
+
+
+def load_bgc_float_with_fallback(
+    wmo: int | str,
+    params: list[str] | tuple[str, ...] = BGC_VARIABLES,
+    project_root: str | Path | None = None,
+    src: str = "erddap",
+    api_timeout: int | None = None,
+    trust_env: bool | None = None,
+) -> tuple[Any, str]:
+    """Load live BGC-Argo data for one float if possible, otherwise load the offline sample."""
+    live_df, message = try_fetch_bgc_float(
+        wmo=wmo,
         params=params,
         project_root=project_root,
         src=src,
