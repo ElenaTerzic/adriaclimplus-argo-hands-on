@@ -145,6 +145,19 @@ This can happen because Argo servers, ERDDAP, or the local network are temporari
 
 The first notebooks automatically fall back to this sample if the live request fails.
 
+To force the notebooks to use the offline sample immediately, start Jupyter from a terminal with:
+
+```bash
+ADRIACLIMPLUS_FORCE_SAMPLE=1 jupyter lab
+```
+
+On Windows Command Prompt, use:
+
+```bat
+set ADRIACLIMPLUS_FORCE_SAMPLE=1
+jupyter lab
+```
+
 ## What To Send If You Need Help
 
 Please send:

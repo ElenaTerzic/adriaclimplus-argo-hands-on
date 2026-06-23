@@ -80,6 +80,11 @@ def sample_bgc_profiles_path(project_root: str | Path | None = None) -> Path:
     return root / "data" / "sample" / SAMPLE_BGC_PROFILES
 
 
+def _force_teaching_sample() -> bool:
+    value = os.environ.get("ADRIACLIMPLUS_FORCE_SAMPLE", "").strip().lower()
+    return value in {"1", "true", "yes", "on"}
+
+
 def load_sample_core_profiles(project_root: str | Path | None = None):
     """Load the small offline teaching sample used when live data fail."""
     import pandas as pd
@@ -206,6 +211,13 @@ def load_core_profiles_with_fallback(
     trust_env: bool | None = None,
 ) -> tuple[Any, str]:
     """Load live Argo data if possible, otherwise load the offline sample."""
+    if _force_teaching_sample():
+        sample_df = load_sample_core_profiles(project_root)
+        return sample_df, (
+            "Using offline teaching sample because ADRIACLIMPLUS_FORCE_SAMPLE=1: "
+            f"data/sample/{SAMPLE_CORE_PROFILES} ({len(sample_df):,} measurement rows)."
+        )
+
     live_df, message = try_fetch_core_profiles(
         box=box,
         project_root=project_root,
@@ -233,6 +245,13 @@ def load_core_float_with_fallback(
     trust_env: bool | None = None,
 ) -> tuple[Any, str]:
     """Load live Argo data for one float if possible, otherwise load the offline sample."""
+    if _force_teaching_sample():
+        sample_df = load_sample_core_profiles(project_root)
+        return sample_df, (
+            "Using offline teaching sample because ADRIACLIMPLUS_FORCE_SAMPLE=1: "
+            f"data/sample/{SAMPLE_CORE_PROFILES} ({len(sample_df):,} measurement rows)."
+        )
+
     live_df, message = try_fetch_core_float(
         wmo=wmo,
         project_root=project_root,
@@ -261,6 +280,13 @@ def load_bgc_profiles_with_fallback(
     trust_env: bool | None = None,
 ) -> tuple[Any, str]:
     """Load live BGC-Argo data if possible, otherwise load the offline sample."""
+    if _force_teaching_sample():
+        sample_df = load_sample_bgc_profiles(project_root)
+        return sample_df, (
+            "Using offline teaching sample because ADRIACLIMPLUS_FORCE_SAMPLE=1: "
+            f"data/sample/{SAMPLE_BGC_PROFILES} ({len(sample_df):,} measurement rows)."
+        )
+
     live_df, message = try_fetch_bgc_profiles(
         box=box,
         params=params,
@@ -290,6 +316,13 @@ def load_bgc_float_with_fallback(
     trust_env: bool | None = None,
 ) -> tuple[Any, str]:
     """Load live BGC-Argo data for one float if possible, otherwise load the offline sample."""
+    if _force_teaching_sample():
+        sample_df = load_sample_bgc_profiles(project_root)
+        return sample_df, (
+            "Using offline teaching sample because ADRIACLIMPLUS_FORCE_SAMPLE=1: "
+            f"data/sample/{SAMPLE_BGC_PROFILES} ({len(sample_df):,} measurement rows)."
+        )
+
     live_df, message = try_fetch_bgc_float(
         wmo=wmo,
         params=params,
@@ -508,3 +541,42 @@ def available_bgc_variables(df: Any, variables: tuple[str, ...] = BGC_VARIABLES)
         if variable in df and df[variable].notna().any():
             available.append(variable)
     return available
+
+
+def make_map_axis(fig: Any, extent: tuple[float, float, float, float] | None = None):
+    """Create a map axis with optional Cartopy coastlines and a plain fallback."""
+    try:
+        import cartopy.crs as ccrs
+        import cartopy.feature as cfeature
+
+        projection = ccrs.PlateCarree()
+        ax = fig.add_subplot(1, 1, 1, projection=projection)
+        if extent is not None:
+            ax.set_extent(extent, crs=projection)
+        ax.add_feature(cfeature.LAND, facecolor="0.92", edgecolor="none", zorder=0)
+        ax.add_feature(cfeature.COASTLINE, linewidth=0.8, edgecolor="0.25", zorder=1)
+        ax.add_feature(cfeature.BORDERS, linewidth=0.4, edgecolor="0.45", zorder=1)
+        gl = ax.gridlines(draw_labels=True, linewidth=0.4, color="0.75", alpha=0.7)
+        gl.top_labels = False
+        gl.right_labels = False
+        return ax, projection, True
+    except Exception as exc:
+        ax = fig.add_subplot(1, 1, 1)
+        if extent is not None:
+            ax.set_xlim(extent[0], extent[1])
+            ax.set_ylim(extent[2], extent[3])
+        ax.text(
+            0.01,
+            0.01,
+            f"Coastline unavailable ({type(exc).__name__})",
+            transform=ax.transAxes,
+            fontsize=8,
+            color="0.35",
+            va="bottom",
+        )
+        return ax, None, False
+
+
+def map_transform(transform: Any | None) -> dict[str, Any]:
+    """Return a transform keyword for Cartopy axes, or an empty dict otherwise."""
+    return {"transform": transform} if transform is not None else {}
