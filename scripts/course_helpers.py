@@ -543,8 +543,89 @@ def available_bgc_variables(df: Any, variables: tuple[str, ...] = BGC_VARIABLES)
     return available
 
 
+SIMPLIFIED_CENTRAL_MED_COASTLINES = (
+    # Western and southern Italian coastline, including the Adriatic side.
+    (
+        (12.2, 45.6),
+        (12.3, 45.0),
+        (12.4, 44.4),
+        (12.8, 43.7),
+        (13.2, 43.0),
+        (13.8, 42.2),
+        (14.4, 41.5),
+        (15.0, 41.1),
+        (15.7, 40.7),
+        (16.2, 40.2),
+        (16.6, 39.6),
+        (17.2, 40.0),
+        (17.9, 40.5),
+        (18.4, 40.1),
+        (18.4, 39.6),
+        (17.9, 39.1),
+        (17.1, 38.8),
+        (16.3, 39.0),
+        (15.6, 39.7),
+        (14.9, 40.6),
+        (14.2, 41.1),
+        (13.5, 42.0),
+        (12.9, 43.0),
+        (12.5, 44.0),
+        (12.2, 45.0),
+    ),
+    # Eastern Adriatic and Ionian coastline.
+    (
+        (13.5, 45.6),
+        (13.7, 45.2),
+        (14.1, 44.8),
+        (14.7, 44.4),
+        (15.3, 43.8),
+        (16.0, 43.2),
+        (16.7, 42.8),
+        (17.4, 42.5),
+        (18.1, 42.4),
+        (18.6, 42.1),
+        (18.8, 41.7),
+        (19.1, 41.3),
+        (19.4, 40.9),
+        (19.6, 40.5),
+        (19.9, 40.1),
+        (20.3, 39.7),
+        (20.7, 39.2),
+        (20.8, 38.7),
+    ),
+    # Sicily.
+    (
+        (12.2, 38.2),
+        (13.0, 38.1),
+        (13.9, 38.0),
+        (14.8, 37.9),
+        (15.6, 38.0),
+        (15.3, 38.3),
+        (14.4, 38.3),
+        (13.5, 38.1),
+        (12.6, 38.1),
+        (12.2, 38.2),
+    ),
+    # Ionian islands / nearby Greek coastline, simplified.
+    (
+        (19.6, 39.8),
+        (19.9, 39.5),
+        (20.3, 39.2),
+        (20.6, 38.8),
+        (20.7, 38.4),
+        (20.5, 38.0),
+    ),
+)
+
+
+def _draw_simplified_coastlines(ax: Any) -> None:
+    for coastline in SIMPLIFIED_CENTRAL_MED_COASTLINES:
+        lon, lat = zip(*coastline)
+        ax.plot(lon, lat, color="0.25", linewidth=0.9, zorder=1)
+
+
 def make_map_axis(fig: Any, extent: tuple[float, float, float, float] | None = None):
-    """Create a map axis with optional Cartopy coastlines and a plain fallback."""
+    """Create a map axis with Cartopy coastlines or a simple Matplotlib fallback."""
     try:
         import cartopy.crs as ccrs
         import cartopy.feature as cfeature
@@ -565,10 +646,11 @@ def make_map_axis(fig: Any, extent: tuple[float, float, float, float] | None = N
         if extent is not None:
             ax.set_xlim(extent[0], extent[1])
             ax.set_ylim(extent[2], extent[3])
+        _draw_simplified_coastlines(ax)
         ax.text(
             0.01,
             0.01,
-            f"Coastline unavailable ({type(exc).__name__})",
+            f"Simplified coastline (Cartopy unavailable: {type(exc).__name__})",
             transform=ax.transAxes,
             fontsize=8,
             color="0.35",
