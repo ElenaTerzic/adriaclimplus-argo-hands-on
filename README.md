@@ -6,7 +6,7 @@ Course material for a 2.5-day hands-on summer school module on using ArgoPy, Arg
 
 **From Float to Finding: Using ArgoPy and BGC-Argo to Detect Near-Surface Salinity and Biogeochemical Anomalies**
 
-The module is designed as a mini research workflow. Students begin with data access and quality control, then move toward event detection, profile interpretation, and a short group presentation built around a defensible scientific claim.
+The module is designed as a mini research workflow. Students begin with core Argo data access, quality control, and standard visualizations, then learn how BGC-Argo coverage differs before moving toward event detection, profile interpretation, and a short group presentation built around a defensible scientific claim.
 
 ## Learning Goals
 
@@ -15,7 +15,8 @@ By the end of the hands-on, students should be able to:
 - install and test a reproducible Python environment for Argo analysis;
 - use ArgoPy to find and download Argo profile data;
 - distinguish core Argo and BGC-Argo variables, including basic quality-control flags;
-- plot float trajectories, vertical profiles, and simple sections;
+- plot float trajectories, vertical profiles, T-S diagrams, and time-pressure sections;
+- inspect BGC-Argo oxygen profiles and variable-specific coverage;
 - define a near-surface salinity anomaly using transparent criteria;
 - compare physical anomalies with BGC-Argo variables such as chlorophyll, backscatter, oxygen, nitrate, pH, or PAR where available;
 - present a short analysis with uncertainties and limitations.
@@ -26,15 +27,15 @@ By the end of the hands-on, students should be able to:
 
 - Introduction to Argo, BGC-Argo, and the summer school research question.
 - Install check and first ArgoPy fetch.
-- Float trajectories and T/S profile plotting.
-- Quality control, adjusted variables, and profile structure.
-- First candidate near-surface salinity anomaly search.
+- Core Argo quality control, profile structure, trajectory maps, and T/S profile plotting.
+- Time-pressure sections and T-S diagrams for physical context.
+- BGC-Argo introduction: variables, oxygen profiles, sparse coverage, and variable-specific QC.
 
 ### Day 2 - BGC-Argo And Mini-Project Sprint
 
 - BGC-Argo variables and interpretation.
-- Fetching BGC data with ArgoPy.
-- Comparing salinity anomalies with BGC profile structure.
+- Candidate near-surface salinity anomaly detection.
+- Comparing salinity anomalies with BGC oxygen structure where coverage allows.
 - Group work: event definition, figures, uncertainty checks.
 - Short work-in-progress updates.
 
@@ -55,10 +56,11 @@ By the end of the hands-on, students should be able to:
 ├── notebooks/
 │   ├── 00_check_installation.ipynb
 │   ├── 01_argopy_first_profiles.ipynb
-│   ├── 02_map_floats_and_profiles.ipynb
-│   ├── 03_detect_surface_salinity_anomalies.ipynb
-│   ├── 04_bgc_argo_variables.ipynb
-│   └── 05_group_project_template.ipynb
+│   ├── 02_visualizing_core_argo.ipynb
+│   ├── 03_bgc_argo_intro.ipynb
+│   ├── 04_detect_surface_salinity_anomalies.ipynb
+│   ├── 05_link_salinity_and_bgc.ipynb
+│   └── 06_group_project_template.ipynb
 ├── data/
 │   └── README.md
 ├── figures/
@@ -93,4 +95,3 @@ Full installation instructions are in [INSTALL.md](INSTALL.md).
 - Keep larger NetCDF/Zarr files outside GitHub, for example on Zenodo, OSF, institutional storage, or a shared drive.
 - Use `solutions/` for instructor-only versions until you are ready to publish.
 - Before the school, tag a stable release such as `v2026-summer-school`.
-
