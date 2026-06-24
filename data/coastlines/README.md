@@ -1,8 +1,8 @@
 # Coastline Data
 
 `central_mediterranean_ne10m.json` is a clipped subset of the Natural Earth
-1:10 m coastline dataset for the central Mediterranean and Adriatic plotting
-region used in the notebooks.
+1:10 m coastline dataset for the Mediterranean and Adriatic plotting regions
+used in the notebooks.
 
 Natural Earth data are public domain. See:
 
