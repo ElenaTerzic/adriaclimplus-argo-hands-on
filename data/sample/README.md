@@ -2,7 +2,9 @@
 
 Place small pre-downloaded files here for classroom use.
 
-The current `core_argo_teaching_sample.csv` and `bgc_argo_teaching_sample.csv` files are synthetic teaching fallbacks with Argo-like columns. They exist to keep the first notebooks runnable without internet access. Replace or supplement them with real pre-downloaded Argo/BGC-Argo samples before the school.
+The current `core_argo_teaching_sample.csv` and `bgc_argo_teaching_sample.csv` files are synthetic teaching fallbacks with Argo-like columns. They exist to keep the first notebooks runnable without internet access.
+
+The file `bgc_6903822_doxy_2022_2025.csv` is a real strict-QC BGC-Argo backup for WMO 6903822 dissolved oxygen, used by notebook `03_bgc_argo_intro.ipynb` when live ArgoPy access fails. See `bgc_6903822_doxy_2022_2025_metadata.md` for provenance and processing notes.
 
 Suggested samples:
 

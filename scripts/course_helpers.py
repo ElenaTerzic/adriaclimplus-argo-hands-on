@@ -11,6 +11,13 @@ from typing import Any
 
 SAMPLE_CORE_PROFILES = "core_argo_teaching_sample.csv"
 SAMPLE_BGC_PROFILES = "bgc_argo_teaching_sample.csv"
+BGC_FLOAT_BACKUPS = {
+    "6903822": {
+        "filename": "bgc_6903822_doxy_2022_2025.csv",
+        "variables": ("DOXY",),
+        "description": "strict-QC dissolved oxygen backup for WMO 6903822, 2022-2025",
+    }
+}
 BGC_VARIABLES = ("CHLA", "BBP700", "DOXY", "NITRATE")
 COASTLINE_FALLBACK = "central_mediterranean_ne10m.json"
 
@@ -103,6 +110,15 @@ def sample_bgc_profiles_path(project_root: str | Path | None = None) -> Path:
     return root / "data" / "sample" / SAMPLE_BGC_PROFILES
 
 
+def sample_bgc_float_backup_path(wmo: int | str, project_root: str | Path | None = None) -> Path | None:
+    """Return a bundled WMO-specific BGC backup path when one is available."""
+    root = find_project_root(project_root)
+    backup = BGC_FLOAT_BACKUPS.get(str(wmo))
+    if backup is None:
+        return None
+    return root / "data" / "sample" / str(backup["filename"])
+
+
 def _force_teaching_sample() -> bool:
     value = os.environ.get("ADRIACLIMPLUS_FORCE_SAMPLE", "").strip().lower()
     return value in {"1", "true", "yes", "on"}
@@ -124,6 +140,33 @@ def load_sample_bgc_profiles(project_root: str | Path | None = None):
     path = sample_bgc_profiles_path(project_root)
     df = pd.read_csv(path, parse_dates=["TIME"])
     return normalise_bgc_profile_dataframe(df)
+
+
+def load_bgc_float_backup(
+    wmo: int | str,
+    params: list[str] | tuple[str, ...] = BGC_VARIABLES,
+    project_root: str | Path | None = None,
+) -> tuple[Any | None, str | None]:
+    """Load a bundled WMO-specific BGC backup if it covers the requested variables."""
+    import pandas as pd
+
+    backup = BGC_FLOAT_BACKUPS.get(str(wmo))
+    path = sample_bgc_float_backup_path(wmo, project_root)
+    if backup is None or path is None or not path.exists():
+        return None, None
+
+    requested = {str(parameter).upper() for parameter in params}
+    available = {str(parameter).upper() for parameter in backup["variables"]}
+    if not requested.issubset(available):
+        return None, None
+
+    df = pd.read_csv(path, parse_dates=["TIME"])
+    df = normalise_bgc_profile_dataframe(df)
+    message = (
+        f"Using bundled BGC float backup: data/sample/{path.name} "
+        f"({len(df):,} measurement rows; {backup['description']})."
+    )
+    return df, message
 
 
 def geographic_region_mask(
@@ -392,6 +435,13 @@ def load_bgc_float_with_fallback(
 ) -> tuple[Any, str]:
     """Load live BGC-Argo data for one float if possible, otherwise load the offline sample."""
     if _force_teaching_sample():
+        backup_df, backup_message = load_bgc_float_backup(wmo, params=params, project_root=project_root)
+        if backup_df is not None and backup_message is not None:
+            return backup_df, (
+                "Using bundled BGC float backup because ADRIACLIMPLUS_FORCE_SAMPLE=1: "
+                f"{backup_message.removeprefix('Using bundled BGC float backup: ')}"
+            )
+
         sample_df = load_sample_bgc_profiles(project_root)
         return sample_df, (
             "Using offline teaching sample because ADRIACLIMPLUS_FORCE_SAMPLE=1: "
@@ -408,6 +458,10 @@ def load_bgc_float_with_fallback(
     )
     if live_df is not None:
         return live_df, message
+
+    backup_df, backup_message = load_bgc_float_backup(wmo, params=params, project_root=project_root)
+    if backup_df is not None and backup_message is not None:
+        return backup_df, f"{message}\n{backup_message}"
 
     sample_df = load_sample_bgc_profiles(project_root)
     fallback = (
