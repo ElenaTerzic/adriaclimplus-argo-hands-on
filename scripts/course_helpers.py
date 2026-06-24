@@ -14,6 +14,27 @@ SAMPLE_BGC_PROFILES = "bgc_argo_teaching_sample.csv"
 BGC_VARIABLES = ("CHLA", "BBP700", "DOXY", "NITRATE")
 COASTLINE_FALLBACK = "central_mediterranean_ne10m.json"
 
+GEOGRAPHIC_REGION_FILTERS = {
+    "adriatic_ionian": {
+        "description": "Adriatic-Ionian teaching mask excluding the Tyrrhenian west of Italy.",
+        "lon_range": (12.0, 22.0),
+        "lat_range": (34.0, 46.0),
+        # Approximate western water boundary following the Italian peninsula.
+        # This keeps the northern Adriatic but removes Tyrrhenian profiles that
+        # fall inside the broad ArgoPy request rectangle.
+        "west_boundary": (
+            (34.0, 14.0),
+            (37.0, 15.0),
+            (39.0, 15.8),
+            (40.5, 16.1),
+            (41.5, 15.0),
+            (42.6, 13.8),
+            (44.0, 12.4),
+            (46.0, 12.0),
+        ),
+    }
+}
+
 
 def find_project_root(start: str | Path | None = None) -> Path:
     """Find the repository root from a notebook or script location."""
@@ -103,6 +124,58 @@ def load_sample_bgc_profiles(project_root: str | Path | None = None):
     path = sample_bgc_profiles_path(project_root)
     df = pd.read_csv(path, parse_dates=["TIME"])
     return normalise_bgc_profile_dataframe(df)
+
+
+def geographic_region_mask(
+    table: Any,
+    region: str = "adriatic_ionian",
+    lon_col: str = "LONGITUDE",
+    lat_col: str = "LATITUDE",
+):
+    """Return a boolean mask for a named teaching region."""
+    import numpy as np
+    import pandas as pd
+
+    if region not in GEOGRAPHIC_REGION_FILTERS:
+        available = ", ".join(sorted(GEOGRAPHIC_REGION_FILTERS))
+        raise ValueError(f"Unknown region filter {region!r}. Available filters: {available}")
+
+    region_def = GEOGRAPHIC_REGION_FILTERS[region]
+    lon = pd.to_numeric(table[lon_col], errors="coerce")
+    lat = pd.to_numeric(table[lat_col], errors="coerce")
+    lon_min, lon_max = region_def["lon_range"]
+    lat_min, lat_max = region_def["lat_range"]
+
+    mask = lon.between(lon_min, lon_max) & lat.between(lat_min, lat_max)
+
+    west_boundary = region_def.get("west_boundary")
+    if west_boundary:
+        boundary_lats = np.array([point[0] for point in west_boundary], dtype=float)
+        boundary_lons = np.array([point[1] for point in west_boundary], dtype=float)
+        min_lat = boundary_lats.min()
+        max_lat = boundary_lats.max()
+        west_limit = np.interp(
+            lat.to_numpy(dtype=float),
+            boundary_lats,
+            boundary_lons,
+            left=np.nan,
+            right=np.nan,
+        )
+        within_boundary_lats = lat.between(min_lat, max_lat)
+        mask = mask & within_boundary_lats & lon.ge(west_limit)
+
+    return mask.fillna(False)
+
+
+def filter_geographic_region(
+    table: Any,
+    region: str = "adriatic_ionian",
+    lon_col: str = "LONGITUDE",
+    lat_col: str = "LATITUDE",
+):
+    """Filter rows to a named teaching region and reset the row index."""
+    mask = geographic_region_mask(table, region=region, lon_col=lon_col, lat_col=lat_col)
+    return table.loc[mask].copy().reset_index(drop=True)
 
 
 def try_fetch_core_profiles(
