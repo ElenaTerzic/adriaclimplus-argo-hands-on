@@ -11,6 +11,12 @@ from typing import Any
 
 SAMPLE_CORE_PROFILES = "core_argo_teaching_sample.csv"
 SAMPLE_BGC_PROFILES = "bgc_argo_teaching_sample.csv"
+CORE_FLOAT_BACKUPS = {
+    "6903822": {
+        "filename": "core_6903822_2022_2025.csv",
+        "description": "strict-QC temperature and salinity backup for WMO 6903822, 2022-2025",
+    }
+}
 BGC_FLOAT_BACKUPS = {
     "6903822": {
         "filename": "bgc_6903822_doxy_2022_2025.csv",
@@ -105,6 +111,15 @@ def sample_core_profiles_path(project_root: str | Path | None = None) -> Path:
     return root / "data" / "sample" / SAMPLE_CORE_PROFILES
 
 
+def sample_core_float_backup_path(wmo: int | str, project_root: str | Path | None = None) -> Path | None:
+    """Return a bundled WMO-specific core backup path when one is available."""
+    root = find_project_root(project_root)
+    backup = CORE_FLOAT_BACKUPS.get(str(wmo))
+    if backup is None:
+        return None
+    return root / "data" / "sample" / str(backup["filename"])
+
+
 def sample_bgc_profiles_path(project_root: str | Path | None = None) -> Path:
     root = find_project_root(project_root)
     return root / "data" / "sample" / SAMPLE_BGC_PROFILES
@@ -131,6 +146,27 @@ def load_sample_core_profiles(project_root: str | Path | None = None):
     path = sample_core_profiles_path(project_root)
     df = pd.read_csv(path, parse_dates=["TIME"])
     return normalise_core_profile_dataframe(df)
+
+
+def load_core_float_backup(
+    wmo: int | str,
+    project_root: str | Path | None = None,
+) -> tuple[Any | None, str | None]:
+    """Load a bundled WMO-specific core backup when available."""
+    import pandas as pd
+
+    backup = CORE_FLOAT_BACKUPS.get(str(wmo))
+    path = sample_core_float_backup_path(wmo, project_root)
+    if backup is None or path is None or not path.exists():
+        return None, None
+
+    df = pd.read_csv(path, parse_dates=["TIME"])
+    df = normalise_core_profile_dataframe(df)
+    message = (
+        f"Using bundled core float backup: data/sample/{path.name} "
+        f"({len(df):,} measurement rows; {backup['description']})."
+    )
+    return df, message
 
 
 def load_sample_bgc_profiles(project_root: str | Path | None = None):
@@ -364,6 +400,13 @@ def load_core_float_with_fallback(
 ) -> tuple[Any, str]:
     """Load live Argo data for one float if possible, otherwise load the offline sample."""
     if _force_teaching_sample():
+        backup_df, backup_message = load_core_float_backup(wmo, project_root=project_root)
+        if backup_df is not None and backup_message is not None:
+            return backup_df, (
+                "Using bundled core float backup because ADRIACLIMPLUS_FORCE_SAMPLE=1: "
+                f"{backup_message.removeprefix('Using bundled core float backup: ')}"
+            )
+
         sample_df = load_sample_core_profiles(project_root)
         return sample_df, (
             "Using offline teaching sample because ADRIACLIMPLUS_FORCE_SAMPLE=1: "
@@ -379,6 +422,10 @@ def load_core_float_with_fallback(
     )
     if live_df is not None:
         return live_df, message
+
+    backup_df, backup_message = load_core_float_backup(wmo, project_root=project_root)
+    if backup_df is not None and backup_message is not None:
+        return backup_df, f"{message}\n{backup_message}"
 
     sample_df = load_sample_core_profiles(project_root)
     fallback = (

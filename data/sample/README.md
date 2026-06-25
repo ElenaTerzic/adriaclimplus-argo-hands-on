@@ -6,6 +6,8 @@ The current `core_argo_teaching_sample.csv` and `bgc_argo_teaching_sample.csv` f
 
 The file `bgc_6903822_doxy_2022_2025.csv` is a real strict-QC BGC-Argo backup for WMO 6903822 dissolved oxygen, used by notebook `03_bgc_argo_intro.ipynb` when live ArgoPy access fails. See `bgc_6903822_doxy_2022_2025_metadata.md` for provenance and processing notes.
 
+The file `core_6903822_2022_2025.csv` is the matching strict-QC temperature/salinity backup for the same WMO and period, used by notebook `04_detect_surface_salinity_anomalies.ipynb`. See `core_6903822_2022_2025_metadata.md` for provenance and processing notes.
+
 Suggested samples:
 
 - one core Argo float or regional subset;
