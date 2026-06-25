@@ -22,9 +22,14 @@ BGC_FLOAT_BACKUPS = {
         "filename": "bgc_6903822_doxy_2022_2025.csv",
         "variables": ("DOXY",),
         "description": "strict-QC dissolved oxygen backup for WMO 6903822, 2022-2025",
+    },
+    "6903825": {
+        "filename": "bgc_6903825_multi_2022_2026.csv",
+        "variables": ("DOXY", "CHLA", "BBP700", "NITRATE", "DOWNWELLING_PAR"),
+        "description": "strict-QC multi-sensor BGC backup for WMO 6903825, 2022-2026",
     }
 }
-BGC_VARIABLES = ("CHLA", "BBP700", "DOXY", "NITRATE")
+BGC_VARIABLES = ("CHLA", "BBP700", "DOXY", "NITRATE", "DOWNWELLING_PAR")
 COASTLINE_FALLBACK = "central_mediterranean_ne10m.json"
 
 GEOGRAPHIC_REGION_FILTERS = {
@@ -564,7 +569,7 @@ def normalise_core_profile_dataframe(df: Any):
     import pandas as pd
 
     result = df.copy()
-    result["TIME"] = pd.to_datetime(result["TIME"])
+    result["TIME"] = pd.to_datetime(result["TIME"], format="mixed")
     result["PLATFORM_NUMBER"] = result["PLATFORM_NUMBER"].astype(str)
     result["CYCLE_NUMBER"] = result["CYCLE_NUMBER"].astype(int)
     for column in ["PRES", "TEMP", "PSAL", "LATITUDE", "LONGITUDE"]:
@@ -578,7 +583,7 @@ def normalise_bgc_profile_dataframe(df: Any):
     import pandas as pd
 
     result = df.copy()
-    result["TIME"] = pd.to_datetime(result["TIME"])
+    result["TIME"] = pd.to_datetime(result["TIME"], format="mixed")
     result["PLATFORM_NUMBER"] = result["PLATFORM_NUMBER"].astype(str)
     result["CYCLE_NUMBER"] = result["CYCLE_NUMBER"].astype(int)
 
@@ -622,6 +627,13 @@ def select_profile(
     return df.loc[mask].sort_values("PRES").reset_index(drop=True)
 
 
+def _normalise_qc_values(values: Any):
+    """Return QC flags as compact strings, handling CSV-read numeric flags like 1.0."""
+    qc_values = values.astype(str).str.strip()
+    qc_values = qc_values.str.replace(r"\.0$", "", regex=True)
+    return qc_values.replace({"nan": "", "None": "", "<NA>": ""})
+
+
 def filter_good_qc(
     df: Any,
     variables: tuple[str, ...] = ("PRES", "TEMP", "PSAL"),
@@ -630,13 +642,14 @@ def filter_good_qc(
     """Keep rows where available QC flags are marked good or probably good."""
     result = df.copy()
     mask = None
+    good_flags = tuple(str(flag).strip() for flag in good_flags)
 
     for variable in variables:
         qc_column = f"{variable}_QC"
         if qc_column not in result:
             continue
 
-        qc_values = result[qc_column].astype(str).str.strip()
+        qc_values = _normalise_qc_values(result[qc_column])
         variable_mask = qc_values.isin(good_flags)
         mask = variable_mask if mask is None else (mask & variable_mask)
 
@@ -656,11 +669,12 @@ def filter_bgc_variable(
         return result.iloc[0:0].reset_index(drop=True)
 
     mask = result[variable].notna()
+    good_flags = tuple(str(flag).strip() for flag in good_flags)
 
     for qc_column in ("PRES_QC", f"{variable}_QC"):
         if qc_column not in result:
             continue
-        qc_values = result[qc_column].astype(str).str.strip()
+        qc_values = _normalise_qc_values(result[qc_column])
         mask = mask & qc_values.isin(good_flags)
 
     return result.loc[mask].reset_index(drop=True)
