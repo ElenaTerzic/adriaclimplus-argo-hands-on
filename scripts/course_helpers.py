@@ -15,6 +15,10 @@ CORE_FLOAT_BACKUPS = {
     "6903822": {
         "filename": "core_6903822_2022_2025.csv",
         "description": "strict-QC temperature and salinity backup for WMO 6903822, 2022-2025",
+    },
+    "6903825": {
+        "filename": "core_6903825_2022_2026.csv",
+        "description": "strict-QC temperature and salinity backup for WMO 6903825, 2022-2026",
     }
 }
 BGC_FLOAT_BACKUPS = {
