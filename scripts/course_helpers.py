@@ -488,6 +488,8 @@ def load_bgc_float_with_fallback(
     src: str = "erddap",
     api_timeout: int | None = None,
     trust_env: bool | None = None,
+    min_live_rows: int = 1,
+    min_live_profiles: int = 1,
 ) -> tuple[Any, str]:
     """Load live BGC-Argo data for one float if possible, otherwise load the offline sample."""
     if _force_teaching_sample():
@@ -513,7 +515,18 @@ def load_bgc_float_with_fallback(
         trust_env=trust_env,
     )
     if live_df is not None:
-        return live_df, message
+        live_profiles = live_df[["PLATFORM_NUMBER", "CYCLE_NUMBER"]].drop_duplicates().shape[0]
+        has_enough_rows = len(live_df) >= min_live_rows
+        has_enough_profiles = live_profiles >= min_live_profiles
+        if has_enough_rows and has_enough_profiles:
+            return live_df, message
+
+        message = (
+            f"{message}\n"
+            f"Live BGC-Argo float {wmo} request was below the teaching coverage threshold "
+            f"({len(live_df):,} rows, {live_profiles:,} profiles; "
+            f"required at least {min_live_rows:,} rows and {min_live_profiles:,} profiles)."
+        )
 
     backup_df, backup_message = load_bgc_float_backup(wmo, params=params, project_root=project_root)
     if backup_df is not None and backup_message is not None:
