@@ -30,7 +30,7 @@ BGC_FLOAT_BACKUPS = {
     "6903825": {
         "filename": "bgc_6903825_multi_2022_2026.csv",
         "variables": ("DOXY", "CHLA", "BBP700", "NITRATE", "DOWNWELLING_PAR"),
-        "description": "strict-QC multi-sensor BGC backup for WMO 6903825, 2022-2026",
+        "description": "QC-retaining multi-sensor BGC backup for WMO 6903825, 2022-2026",
     }
 }
 BGC_VARIABLES = ("CHLA", "BBP700", "DOXY", "NITRATE", "DOWNWELLING_PAR")
