@@ -1,26 +1,39 @@
 name: adriaclimplus-argo
 channels:
   - conda-forge
+  - nodefaults  # never fall back to Anaconda's commercial 'defaults' channel
 dependencies:
   - python=3.11
-  - argopy
+
+  # --- Pinned scientific stack -------------------------------------------
+  # Versions match the stack the course notebooks were built and tested
+  # against (argopy 1.0.0, numpy 1.26.4, pandas 2.2.3, xarray 2024.2.0, ...).
+  # Keep numpy < 2: the current argopy/compiled stack was validated on
+  # numpy 1.26, and an unpinned install now pulls numpy 2.x, which can
+  # break the compiled dependencies. Re-pin deliberately if you upgrade.
+  - argopy=1.0.*
+  - numpy=1.26.*
+  - pandas=2.2.*
+  - xarray=2024.2.*
+  - scipy=1.14.*
+  - netcdf4=1.7.*
+  - erddapy=2.2.*
+  - matplotlib=3.9.*
+  - gsw=3.6.*
+  - cmocean=3.0.*
+  - seaborn=0.13.*
+  - dask=2024.12.*
+
+  # --- Geospatial, I/O, and notebook tooling -----------------------------
+  # Left unpinned on purpose: these do not change the numerical results,
+  # and pinning the Jupyter front-end stack tends to make the solver
+  # fragile. cartopy installs cleanly from conda-forge (unlike pip); the
+  # notebooks fall back to packaged coastlines if it is ever unavailable.
+  - cartopy
+  - h5netcdf
+  - pooch
+  - tqdm
+  - requests
   - jupyterlab
   - notebook
   - ipykernel
-  - numpy
-  - pandas
-  - xarray
-  - scipy
-  - netcdf4
-  - h5netcdf
-  - erddapy
-  - matplotlib
-  - cartopy
-  - gsw
-  - cmocean
-  - seaborn
-  - dask
-  - tqdm
-  - requests
-  - pooch
-

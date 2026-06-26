@@ -1,17 +1,19 @@
-argopy
-xarray
-pandas
-numpy
-scipy
+# Google Colab fallback only (use a local conda env from environment.yml
+# whenever possible). Colab already ships numpy, pandas, scipy, xarray, and
+# matplotlib, so they are intentionally NOT pinned here: forcing a downgrade
+# on Colab is fragile and usually needs a "Runtime -> Restart session".
+#
+# We pin argopy because it drives the notebook API, and add the
+# geoscience / I-O packages that Colab does not include by default.
+# cartopy is intentionally omitted (fragile on Colab); the notebooks fall
+# back to packaged coastlines automatically.
+#
+# If you hit a numpy/binary error right after installing, use
+# "Runtime -> Restart session" and run the install cell again.
+argopy==1.0.0
+erddapy>=2.2
 netCDF4
 h5netcdf
-erddapy
-matplotlib
-gsw
-cmocean
-seaborn
-dask
-tqdm
-requests
+gsw>=3.6
+cmocean>=3.0
 pooch
-
