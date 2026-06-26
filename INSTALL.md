@@ -1,47 +1,93 @@
 # Installation Guide
 
-This hands-on uses Python, JupyterLab, ArgoPy, xarray, and common scientific plotting packages. The recommended installation path is Miniforge/Mambaforge with packages from `conda-forge`.
+This hands-on uses Python, JupyterLab (or VS Code), ArgoPy, xarray, and common
+scientific plotting packages. The recommended setup is **Miniforge** with packages
+from **conda-forge**.
 
-Please complete the setup before the summer school if possible.
+> **Please complete the setup before the summer school.** If your internet is slow
+> on the day, a fully working environment plus the bundled offline sample data means
+> you can still follow every notebook.
 
-## Option A - Recommended: Miniforge Or Mambaforge
+---
+
+## Before The Summer School — Checklist
+
+Do these once, on the laptop you will bring:
+
+1. Install **Miniforge** (Section A).
+2. Create the course environment: `mamba env create -f environment.yml`.
+3. Register the Jupyter kernel (one command, Section A.4).
+4. Open `notebooks/00_check_installation.ipynb` and **Run All** — every cell should pass.
+5. Run the **offline pre-flight** (Section "Confirm The Offline Path") so you know the
+   notebooks work even with no internet.
+
+If all five pass, you are ready. If anything fails, see **Common Problems** at the
+bottom and/or send us the output of `python scripts/check_environment.py`.
+
+> **Tip when copying commands:** paste only the command itself. Do **not** paste any
+> trailing `# explanation` text — some shells (notably zsh on macOS) treat `#` as a
+> normal character on a pasted line and will error.
+
+---
+
+## Option A — Recommended: Miniforge
+
+Miniforge is a small, free installer that uses conda-forge by default and includes
+`mamba` (a fast environment solver). Do **not** use a base Anaconda install for this
+course — it defaults to Anaconda's commercial channel (see Common Problems).
 
 ### 1. Install Miniforge
 
-Download Miniforge for your operating system:
+Download the installer for your system from:
 
 <https://conda-forge.org/download/>
 
-After installation, open the terminal application provided by Miniforge.
+**macOS** (Apple Silicon *and* Intel are both supported):
 
-- **macOS:** Terminal is fine after installation.
-- **Windows:** use "Miniforge Prompt" or "Anaconda Prompt".
-- **Linux:** use your normal terminal.
+- The download page gives you the correct `Miniforge3-MacOSX-*.sh` file.
+- In Terminal, run the installer it downloaded, for example:
+
+  ```bash
+  bash ~/Downloads/Miniforge3-MacOSX-arm64.sh
+  ```
+
+  (use the `x86_64` file on Intel Macs). Accept the license and, when asked,
+  allow it to run `conda init`. **Close and reopen Terminal afterwards.**
+
+**Windows:**
+
+- Run the downloaded `Miniforge3-Windows-x86_64.exe` and accept the defaults.
+- Afterwards, use the **"Miniforge Prompt"** from the Start menu for all commands
+  below (not the regular Command Prompt).
+
+**Linux:**
+
+  ```bash
+  bash ~/Downloads/Miniforge3-Linux-x86_64.sh
+  ```
+
+  Allow `conda init`, then open a new terminal.
+
+To confirm it worked, open a fresh terminal and run:
+
+```bash
+mamba --version
+```
 
 ### 2. Create The Course Environment
 
-From the folder containing this repository:
+From the folder that contains this repository (the one with `environment.yml`):
 
 ```bash
 mamba env create -f environment.yml
 ```
 
-If `mamba` is not available, use:
-
-```bash
-conda env create -f environment.yml
-```
+If `mamba` is not found, `conda env create -f environment.yml` also works.
 
 ### 3. Activate The Environment
 
 ```bash
 mamba activate adriaclimplus-argo
-```
-
-or:
-
-```bash
-conda activate adriaclimplus-argo
 ```
 
 ### 4. Register The Jupyter Kernel
@@ -50,54 +96,67 @@ conda activate adriaclimplus-argo
 python -m ipykernel install --user --name adriaclimplus-argo --display-name "AdriaClimPlus Argo"
 ```
 
-### 5. Start JupyterLab
+### 5. Open The Notebooks
+
+**VS Code:** open this folder, open `notebooks/00_check_installation.ipynb`, and in the
+top-right kernel picker choose **"AdriaClimPlus Argo"** (or the `adriaclimplus-argo`
+environment).
+
+**JupyterLab:**
 
 ```bash
 jupyter lab
 ```
 
-Open:
+Open `notebooks/00_check_installation.ipynb` and select the kernel named
+**AdriaClimPlus Argo**.
 
-```text
-notebooks/00_check_installation.ipynb
-```
+---
 
-Select the kernel named:
+## Option B — Existing conda Installation
 
-```text
-AdriaClimPlus Argo
-```
-
-## Option B - Existing Conda Installation
-
-If you already use Anaconda or Miniconda:
+Only use this if you already run a recent **Miniforge/Miniconda** (not base Anaconda).
+The steps are the same, but make sure conda-forge is your channel — `environment.yml`
+already pins `conda-forge` and excludes the `defaults` channel, so you should be fine:
 
 ```bash
 conda env create -f environment.yml
 conda activate adriaclimplus-argo
 python -m ipykernel install --user --name adriaclimplus-argo --display-name "AdriaClimPlus Argo"
-jupyter lab
 ```
 
-## Option C - Google Colab Fallback
+If you see a warning about Anaconda's commercial `defaults` channel, see Common Problems.
 
-Use Colab only if local installation fails. In Colab, run this in the first cell:
+---
+
+## Option C — Google Colab Fallback
+
+Use Colab only if a local install is impossible. Open a notebook in Colab and run this
+as the first cell (Colab already ships numpy/pandas/xarray/matplotlib, so we install
+only the extras):
 
 ```python
 !pip install -r requirements-colab.txt
 ```
 
-Cartopy can be slow or fragile on Colab, so the notebooks should include non-Cartopy fallback plots where possible.
+Cartopy is intentionally not installed on Colab; the notebooks fall back to packaged
+coastlines automatically, so maps still render. If you hit a numpy/binary error right
+after installing, use **Runtime -> Restart session** and run the cell again.
+
+Note: Colab cannot use the bundled offline data unless you also upload the repository,
+so it is an online-only fallback.
+
+---
 
 ## Check Your Installation
 
-You can run the script:
+Run the script:
 
 ```bash
 python scripts/check_environment.py
 ```
 
-Or run the notebook:
+Or open and **Run All** in:
 
 ```text
 notebooks/00_check_installation.ipynb
@@ -105,58 +164,97 @@ notebooks/00_check_installation.ipynb
 
 The check should:
 
-- import the required libraries;
-- print Python and package versions;
+- import the required libraries and print their versions;
 - configure a writable course cache for ArgoPy and plotting;
 - create a simple plot;
-- optionally perform a small ArgoPy data request if internet access is available.
+- load the small offline teaching sample;
+- optionally perform a small live ArgoPy request if internet access is available.
 
-## Common Problems
+A failure on the *optional live request* does **not** mean your install is broken — it
+usually just means the data server or your network is slow.
 
-### `mamba` Is Not Found
+---
 
-Use `conda` instead:
+## Confirm The Offline Path (Pre-Flight)
 
-```bash
-conda env create -f environment.yml
-```
+This is your wobbly-wifi insurance. The notebooks automatically fall back to bundled
+sample data when a live request fails. To prove that path works on purpose, force it:
 
-### Jupyter Opens With The Wrong Python
-
-Make sure the environment is active:
-
-```bash
-conda activate adriaclimplus-argo
-```
-
-Then reinstall the kernel:
-
-```bash
-python -m ipykernel install --user --name adriaclimplus-argo --display-name "AdriaClimPlus Argo"
-```
-
-### Windows Path Problems
-
-Use Miniforge Prompt or Anaconda Prompt. Avoid spaces and special characters in the folder path if possible.
-
-### Data Download Is Slow Or Fails
-
-This can happen because Argo servers, ERDDAP, or the local network are temporarily slow. During the school, we will also provide a small offline sample dataset in `data/sample/`.
-
-The first notebooks automatically fall back to this sample if the live request fails.
-
-To force the notebooks to use the offline sample immediately, start Jupyter from a terminal with:
+**macOS / Linux:**
 
 ```bash
 ADRIACLIMPLUS_FORCE_SAMPLE=1 jupyter lab
 ```
 
-On Windows Command Prompt, use:
+**Windows (Miniforge Prompt):**
 
 ```bat
 set ADRIACLIMPLUS_FORCE_SAMPLE=1
 jupyter lab
 ```
+
+Then open `notebooks/01_argopy_first_profiles.ipynb` and **Run All**. You should see a
+message like *"Using offline teaching sample…"* and the figures should still render. If
+that works, you are guaranteed to be able to follow along even with no internet.
+
+---
+
+## Common Problems
+
+### `mamba` (or `conda`) Is Not Found
+
+You either skipped Miniforge or did not reopen the terminal after install. Open a fresh
+terminal (on Windows, the **Miniforge Prompt**). If you only have an old base Anaconda,
+install Miniforge as in Option A rather than reusing it.
+
+### Warning About Anaconda's `defaults` / Commercial Channel
+
+If you see a message about `repo.anaconda.com` or Anaconda's Terms of Service, conda is
+pulling from the commercial `defaults` channel. This course uses **conda-forge only**
+(`environment.yml` lists `conda-forge` and `nodefaults`), so a clean Miniforge install
+will not hit it. To clean up a machine that has `defaults` configured globally:
+
+```bash
+conda config --remove channels defaults
+conda config --add channels conda-forge
+conda config --set channel_priority strict
+```
+
+### A Pasted Command Errors With Strange "package does not exist" Messages
+
+Your shell treated a trailing `# comment` as part of the command. Copy only the command
+text, without any `#` explanation after it. (On zsh you can also run
+`setopt interactive_comments` once to allow inline comments.)
+
+### Jupyter Opens With The Wrong Python, Or "Kernel Not Found"
+
+Make sure the environment is active and the kernel is registered:
+
+```bash
+conda activate adriaclimplus-argo
+python -m ipykernel install --user --name adriaclimplus-argo --display-name "AdriaClimPlus Argo"
+```
+
+Then, in VS Code or JupyterLab, explicitly select the **AdriaClimPlus Argo** kernel.
+
+### Map Plots Look Plain / Cartopy Warnings
+
+The notebooks use Cartopy for nice coastlines but fall back to a simple packaged
+coastline if Cartopy is unavailable. Plain maps are expected in that case and are not an
+error.
+
+### Data Download Is Slow Or Fails
+
+Argo servers, ERDDAP, or your local network can be temporarily slow. Use the bundled
+offline sample (see "Confirm The Offline Path"). To force the offline sample for a whole
+session, start Jupyter with `ADRIACLIMPLUS_FORCE_SAMPLE=1` as shown above.
+
+### Windows Path Problems
+
+Use the **Miniforge Prompt**. Avoid spaces and special characters in the folder path if
+possible.
+
+---
 
 ## What To Send If You Need Help
 
