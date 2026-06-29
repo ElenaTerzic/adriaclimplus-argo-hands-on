@@ -52,10 +52,12 @@ By the end of the hands-on, students should be able to:
 .
 ├── README.md
 ├── INSTALL.md
+├── CONCEPTS.md
 ├── environment.yml
 ├── requirements-colab.txt
 ├── notebooks/
 │   ├── 00_check_installation.ipynb
+│   ├── 00b_pandas_refresher.ipynb
 │   ├── 01_argopy_first_profiles.ipynb
 │   ├── 02_visualizing_core_argo.ipynb
 │   ├── 03_bgc_argo_intro.ipynb
