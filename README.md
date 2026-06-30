@@ -36,7 +36,6 @@ By the end of the hands-on, students should be able to:
 - BGC-Argo variables and interpretation.
 - Candidate near-surface salinity anomaly detection.
 - Comparing salinity anomalies with BGC oxygen structure where coverage allows.
-- Multi-variable BGC context: oxygen saturation/AOU, chlorophyll, nitrate, backscatter, and light.
 - Group work: event definition, figures, uncertainty checks.
 - Short work-in-progress updates.
 
@@ -63,9 +62,8 @@ By the end of the hands-on, students should be able to:
 │   ├── 03_bgc_argo_intro.ipynb
 │   ├── 04_detect_surface_salinity_anomalies.ipynb
 │   ├── 05_link_salinity_and_bgc.ipynb
-│   ├── 06_multivariable_bgc_context.ipynb
-│   ├── 07_group_project_template.ipynb
-│   └── 08_surface_saline_lakes.ipynb
+│   ├── 06_group_project_template.ipynb
+│   └── 07_surface_saline_lakes.ipynb
 ├── data/
 │   └── README.md
 ├── figures/

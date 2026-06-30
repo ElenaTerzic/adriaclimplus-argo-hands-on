@@ -56,7 +56,7 @@ Expected for `6903822` **DOXY** (bundled backup): **raw = strict = viewer =
 the multi-sensor float: `6903825` **CHLA** gives strict = **95,412** vs viewer =
 **114,818** — chlorophyll is delivered adjusted, so ~19k good points carry flag
 `5`/`8` and a strict filter throws them away. (This is exactly the bug fixed in
-notebook 08's chlorophyll panel.)
+notebook 07's chlorophyll panel.)
 
 **4. Describe one strong-coverage oxygen cycle in words.**
 Pick a cycle with many strict-QC levels from surface to depth and describe its
