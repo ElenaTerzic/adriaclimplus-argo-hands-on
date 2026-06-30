@@ -1,4 +1,4 @@
-# 07 — Surface Saline Lakes Capstone — Solution Key
+# 06 — Surface Saline Lakes Capstone — Solution Key
 
 Snippets assume the notebook ran top to bottom: `detect_ssl`, `ssl_table`
 (one row per cycle with `IS_SSL`), `merged` (oxygen), the complexity constants
