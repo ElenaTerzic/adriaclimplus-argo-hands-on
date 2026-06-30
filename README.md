@@ -64,7 +64,8 @@ By the end of the hands-on, students should be able to:
 │   ├── 04_detect_surface_salinity_anomalies.ipynb
 │   ├── 05_link_salinity_and_bgc.ipynb
 │   ├── 06_multivariable_bgc_context.ipynb
-│   └── 07_group_project_template.ipynb
+│   ├── 07_group_project_template.ipynb
+│   └── 08_surface_saline_lakes.ipynb
 ├── data/
 │   └── README.md
 ├── figures/
