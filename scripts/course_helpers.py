@@ -406,8 +406,16 @@ def load_core_float_with_fallback(
     src: str | None = None,
     api_timeout: int | None = None,
     trust_env: bool | None = None,
+    min_live_rows: int = 1,
+    min_live_profiles: int = 1,
 ) -> tuple[Any, str]:
-    """Load live Argo data for one float if possible, otherwise load the offline sample."""
+    """Load live Argo data for one float if possible, otherwise load the offline sample.
+
+    A live request that succeeds but returns fewer than ``min_live_rows`` rows or
+    ``min_live_profiles`` profiles is treated as insufficient coverage and falls
+    back to the bundled backup, so a truncated live response does not silently
+    produce empty plots (mirrors load_bgc_float_with_fallback).
+    """
     if _force_teaching_sample():
         backup_df, backup_message = load_core_float_backup(wmo, project_root=project_root)
         if backup_df is not None and backup_message is not None:
@@ -430,7 +438,16 @@ def load_core_float_with_fallback(
         trust_env=trust_env,
     )
     if live_df is not None:
-        return live_df, message
+        live_profiles = live_df[["PLATFORM_NUMBER", "CYCLE_NUMBER"]].drop_duplicates().shape[0]
+        if len(live_df) >= min_live_rows and live_profiles >= min_live_profiles:
+            return live_df, message
+
+        message = (
+            f"{message}\n"
+            f"Live Argo float {wmo} request was below the teaching coverage threshold "
+            f"({len(live_df):,} rows, {live_profiles:,} profiles; "
+            f"required at least {min_live_rows:,} rows and {min_live_profiles:,} profiles)."
+        )
 
     backup_df, backup_message = load_core_float_backup(wmo, project_root=project_root)
     if backup_df is not None and backup_message is not None:
