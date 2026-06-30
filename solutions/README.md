@@ -31,6 +31,6 @@ result.
 | 03 BGC intro | `03_..._solutions.md` | QC + sensor coverage |
 | 04 surface salinity | `04_..._solutions.md` | threshold + robustness |
 | 05 link salinity & BGC | `05_..._solutions.md` | ΔS vs oxygen |
-| 07 SSL capstone | `07_..._solutions.md` | detector + validation |
+| 06 SSL capstone | `06_..._solutions.md` | detector + validation |
 
-Notebook 06 is the open group-project template and has no fixed answer.
+Notebook 07 is the open group-project template and has no fixed answer.
