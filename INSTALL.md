@@ -256,6 +256,19 @@ possible.
 
 ---
 
+## For Maintainers — Keep Notebooks Output-Free
+
+Committed notebooks carry no execution outputs, so diffs stay readable. This is
+enforced with [`nbstripout`](https://github.com/kynan/nbstripout) (already in
+`environment.yml`). Activate it once per clone:
+
+```bash
+nbstripout --install
+```
+
+After that, Git strips outputs automatically on every commit — you can run and
+save notebooks freely, and the committed `.ipynb` files stay clean.
+
 ## What To Send If You Need Help
 
 Please send:

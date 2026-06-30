@@ -37,3 +37,4 @@ dependencies:
   - jupyterlab
   - notebook
   - ipykernel
+  - nbstripout  # strips notebook outputs on commit; run "nbstripout --install" once (see INSTALL.md)
