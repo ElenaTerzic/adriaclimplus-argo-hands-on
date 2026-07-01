@@ -251,8 +251,16 @@ session, start Jupyter with `ADRIACLIMPLUS_FORCE_SAMPLE=1` as shown above.
 
 ### Windows Path Problems
 
-Use the **Miniforge Prompt**. Avoid spaces and special characters in the folder path if
-possible.
+Use the **Miniforge Prompt** (from the Start menu), not the regular Command Prompt.
+
+Clone the repository to a **short, simple path** such as
+`C:\Users\yourname\adriaclimplus-argo-hands-on`. Avoid spaces and special characters, and
+in particular avoid **OneDrive-synced folders** (e.g. `C:\Users\yourname\OneDrive\...`):
+OneDrive can lock or relocate files mid-run and occasionally triggers long-path errors. If
+a command fails with a path or permission error, move the folder somewhere simple and retry.
+
+The offline-mode environment variable also uses Windows syntax — `set ADRIACLIMPLUS_FORCE_SAMPLE=1`
+(in the Miniforge Prompt), not the `VAR=1 command` form used on macOS/Linux.
 
 ---
 
