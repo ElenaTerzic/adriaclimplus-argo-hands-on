@@ -13,10 +13,13 @@ notebook's **Interpretation Check** and **Student Task** sections and gives:
 
 ## Reference numbers
 
-Counts quoted in the keys come from the **bundled strict-QC backup** for the
+Counts quoted in the keys come from the **bundled offline backups** for the
 course floats (forced with `ADRIACLIMPLUS_FORCE_SAMPLE=1`), so they are exactly
 reproducible offline and match what students see when live ArgoPy access is
-unavailable. A live ArgoPy run may return a few additional recent cycles, so
+unavailable. Most backups are **strict-QC** (temperature/salinity and oxygen kept
+at flags `1`/`2`); the multi-sensor `6903825` **BGC** backup is **QC-retaining** —
+it keeps flags `1`, `2`, `5`, and `8` so notebooks can compare strict and
+viewer-like filtering. A live ArgoPy run may return a few additional recent cycles, so
 treat the numbers as the expected ballpark, not as a grading target — what
 matters is that students can explain the *direction* and *robustness* of the
 result.

@@ -43,6 +43,13 @@ word. Terms are grouped roughly in the order you meet them.
 - **CHLA** — chlorophyll-a fluorescence (mg m⁻³); a proxy for phytoplankton.
 - **BBP700** — particle backscattering at 700 nm (m⁻¹); a proxy for particle load.
 - **NITRATE** — nitrate concentration (µmol kg⁻¹); a nutrient.
+
+> **Scope note.** The core oxygen workflow in this course uses `DOXY` and ΔO₂
+> (surface − reference) directly. **Oxygen saturation** and **AOU** are included
+> above as glossary/context terms only — they are *not* part of the core
+> notebooks and enter an analysis solely if an instructor or group project adds
+> them. `CHLA` is optional supporting context; `NITRATE`, `BBP700`, and PAR are
+> exploratory stretch variables.
 - **DOWNWELLING_PAR** — photosynthetically available radiation (light) reaching depth.
 
 ## Quality control (QC)

@@ -18,7 +18,7 @@ By the end of the hands-on, students should be able to:
 - plot float trajectories, vertical profiles, T-S diagrams, and time-pressure sections;
 - inspect BGC-Argo oxygen profiles and variable-specific coverage;
 - define a near-surface salinity anomaly using transparent criteria;
-- compare physical anomalies with BGC-Argo variables such as chlorophyll, backscatter, oxygen, nitrate, pH, or PAR where available;
+- compare physical anomalies with BGC-Argo oxygen (`DOXY` and ΔO₂) as the core link, with chlorophyll as optional supporting context and nitrate, backscatter, and PAR as exploratory stretch variables;
 - present a short analysis with uncertainties and limitations.
 
 ## Suggested Schedule
