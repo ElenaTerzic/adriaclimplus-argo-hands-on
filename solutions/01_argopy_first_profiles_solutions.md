@@ -65,9 +65,8 @@ qualitative finding: profile counts vary with float coverage and season;
 near-surface salinity structure is flatter in winter (well mixed) and more
 stratified/saltier at the surface in summer.
 
-**6. Seasonal pattern from the map colour (profile date).**
-The trajectory map colours points by date. Model answer: students should
-describe whether sampling clusters in space by season (e.g. floats drifting
-through the basin so that summer and winter profiles occupy different
-sub-regions) — and be careful to separate *where the float happened to be* from
-any real seasonal signal, since one drifting float confounds space and time.
+**6. Float drift over the year (from the coloured tracks).**
+Model answer: pick one float and read its track — some stay in a tight area all
+year, others drift a long way across the basin (the connecting lines make this
+visible). The teaching point is that a single float samples different places at
+different times, so its record mixes space and time.

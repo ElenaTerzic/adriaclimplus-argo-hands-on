@@ -69,11 +69,12 @@ while the deeper layer stays comparatively steady — a clear annual cycle in th
 top ~50 dbar. Describe *what changes and when*, staying descriptive (warmer,
 saltier, shallower mixed layer) rather than labelling anything an anomaly yet.
 
-**5. T–S diagram (§7): profiles on different `sigma0` contours.**
-Model answer: profiles sitting on a denser (higher `sigma0`) contour are colder
-and/or saltier — typically winter or deep water. Lighter contours are warm
-buoyant summer surface water. Different contours = different water masses, which
-is the bridge to the dense-water discussion below.
+**5. T–S diagram (§7): water masses across the `sigma0` contours.**
+Model answer: read the *cloud* of points (colour = pressure), not individual
+profiles. Points on lighter (lower `sigma0`) contours are warm, buoyant surface
+water; points on denser (higher `sigma0`) contours are cold and/or salty deep or
+winter water. Describing the span of contours the data cover is the bridge to
+the dense-water discussion below.
 
 **6. Raise `HOVMOLLER_PRES_MAX` to see structure below 200 dbar.**
 
