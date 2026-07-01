@@ -101,4 +101,5 @@ Use `STRETCH_FLOAT = 6903825` (multi-sensor). Model answer: a subsurface oxygen
 maximum that *co-locates with a chlorophyll maximum and a nitrate drawdown* is
 evidence for biological production; if it sits at the pycnocline with no biology
 signal it's more likely physical. Oxygen saturation and AOU (from co-located
-T/S) would let you check this more rigorously.
+T/S) would let you check this more rigorously. The full inside/outside-SSL
+multi-variable comparison (with plots) is built out in the capstone, notebook 06.

@@ -17,18 +17,20 @@ while a strict notebook filter keeps only `1, 2`. The extra points are flags `5`
 **adjusted** variables this matters a lot (see chlorophyll below); for a clean
 real-time variable it may make no difference.
 
-**Which BGC variable is best covered for `6903822`? Which for `6903825`?**
-`6903822` is the **oxygen** float (DOXY only). `6903825` is the **multi-sensor**
-float: DOXY, CHLA, BBP700, NITRATE, and PAR.
+**Which BGC variables are available for the multi-sensor float `6903825`, and which is best covered?**
+`6903825` carries DOXY, CHLA, BBP700, NITRATE, and PAR. DOXY and CHLA are the
+best covered (most profiles, several levels each); NITRATE and BBP700 are
+patchier, and PAR is daylight-limited.
 
 **Which cycles look like real profiles?**
 Cycles with many vertical levels and a wide pressure span under strict QC — use
 the §2/§3 coverage tools to spot them.
 
-**How do the oxygen-only and multi-sensor examples differ?**
-Scientifically, the multi-sensor float lets you cross-check biology (Chl,
-nitrate, particles) against oxygen; logistically it carries more sensors, more
-QC modes, and more gaps, so coverage per variable is uneven.
+**Oxygen-only (`6903822`) vs multi-sensor (`6903825`) — scientifically and logistically?**
+Scientifically, one variable (oxygen) can flag a feature but can't separate
+production from ventilation; several variables let you cross-check biology (Chl,
+nitrate, particles). Logistically, more sensors mean more calibration and QC,
+more power draw, and often a shorter mission — richer data, harder to sustain.
 
 ---
 

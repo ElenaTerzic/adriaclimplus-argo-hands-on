@@ -31,7 +31,7 @@ events are a real feature of the data, not an artefact of one specific layer
 choice. Counts rise with a `50–100 dbar` reference (deeper, fresher reference =
 larger contrast) and fall with the deepest `100–150 dbar` reference.
 
-**4. What would make the definition more physically defensible?**
+**4. 🚀 What would make the definition more physically defensible?**
 Anchoring the layers to the mixed-layer depth rather than fixed pressures;
 requiring a minimum number of valid points in each layer; adding a density
 (`sigma0`) and temperature check so we distinguish a genuine salinity feature
@@ -110,10 +110,8 @@ stable to within roughly a factor of two. The deeper `100–150 dbar` reference
 gives the lowest counts because by that depth the reference layer is sometimes
 inside the same saline structure, shrinking the contrast.
 
-**5. Compare timing with notebook 03 oxygen patterns.**
-The salinity candidates fall in the warm season, which coincides with the
-seasonal surface-oxygen drawdown seen for the same float in notebook 03 (warmer
-water holds less O₂, and a stratified buoyant cap limits ventilation). This is
-the bridge into notebook 05, where ΔS is compared directly against surface
-oxygen and ΔO₂ — but note the timing correlation alone does not prove a
-mechanism.
+**5. Looking ahead: timing vs oxygen (preview of notebook 05).**
+The salinity candidates fall in the warm season. Students should simply note
+*when* through the year the candidates occur; the direct comparison against the
+float's oxygen (surface O₂ and ΔO₂) is the job of notebook 05, so this is only a
+teaser — timing alone does not prove a mechanism.
