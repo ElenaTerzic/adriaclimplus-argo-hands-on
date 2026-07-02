@@ -1,4 +1,4 @@
-# 04 — Detect Near-Surface Salinity Anomalies — Solution Key
+# 03 — Detect Near-Surface Salinity Anomalies — Solution Key
 
 Reference numbers are from the bundled strict-QC backup for WMO `6903822`
 (259 profiles, 2022–2025). Run the notebook top to bottom first; the snippets
@@ -14,7 +14,7 @@ scope.
 At `THRESHOLD = 0.15`, **30 of 259** profiles exceed the surface-minus-reference
 salinity threshold. They are the red bars in §4 and cluster in the warm,
 evaporative summer–autumn months — the same surface-saline-lake season seen in
-notebooks 02 and 08. The strongest candidate reaches a surface-minus-reference
+notebooks 02 and 06. The strongest candidate reaches a surface-minus-reference
 anomaly of about **+0.74**.
 
 **2. Do candidates visibly differ from comparison profiles?**

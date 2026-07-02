@@ -1,9 +1,9 @@
 # 05 — Link Salinity and BGC — Solution Key
 
 Snippets assume the notebook ran top to bottom: `salinity_metrics`,
-`SALINITY_THRESHOLD` (`0.15`), `SURFACE_MINUS_REFERENCE_PSAL`, the merged
-oxygen table, and `threshold_sensitivity` (§7) are in scope. Float is `6903822`;
-the ΔS metric is identical to notebook 04, so counts match.
+`SALINITY_THRESHOLD` (`0.15`), `SURFACE_MINUS_REFERENCE_PSAL`, and the merged
+oxygen table are in scope. Float is `6903822`;
+the ΔS metric is identical to notebook 03, so counts match.
 
 ---
 
@@ -26,15 +26,17 @@ non-events vs −36 for high-ΔS events**. The salty cap sits over relatively
 oxygen-rich subsurface water, so the surface-minus-reference oxygen difference
 goes sharply negative.
 
-**4. How sensitive are the count and contrast to the threshold?**
-The candidate count falls smoothly with threshold (see §7 table below) but never
-collapses, and the oxygen contrast persists across reasonable thresholds — so
-the relationship is robust, not an artefact of `0.15`.
+**4. Do the candidates cluster in particular seasons, and how could that bias a pooled contrast?**
+Yes — candidates fall in the warm, stratified summer–autumn months. Because
+surface oxygen is *also* naturally lower in summer (warmer, more stratified) and
+higher in winter (mixing), a summary that pools all seasons partly reflects the
+seasonal cycle, not the SSL effect alone. The season-matched local pairing (§7)
+is the more honest comparison.
 
 **5. Is the event/comparison pair close enough in time?**
 Use the `LOCAL_COMPARISON_MAX_DAYS = 15` window: a pair separated by more than
 ~2 weeks risks comparing different seasons, so prefer the closest-in-time
-comparison cycle (the §8 selection already sorts by `DT_DAYS`).
+comparison cycle (the §7 selection already sorts by `DT_DAYS`).
 
 **6. If the reference layer is oxygen-rich, what else would you need?**
 To call it biological production vs ventilation vs a pycnocline O₂ maximum you'd
@@ -76,30 +78,20 @@ further."*
 
 ### 🚀 Stretch
 
-**4–5. Threshold sensitivity (§7) + local profile (§8).**
+**4. Season of the candidates, and the pooled-summary caveat.**
+Candidates fall in summer–autumn. The pooled candidate-vs-non-candidate summary
+(§8) can *overstate* the SSL effect: summer is both when SSLs occur and when
+surface oxygen is naturally lowest, so part of the contrast is the seasonal
+cycle. Point this out rather than reporting the pooled gap as a clean SSL effect.
 
-```python
-threshold_sensitivity[["THRESHOLD", "N_CANDIDATE"]]
-```
+**5. Local profile plot (§7).**
+The season-matched pair shows the saltier, lower-oxygen surface layer over a
+fresher, more oxygenated reference layer — a like-for-like comparison because the
+two profiles are within ~15 days, so the seasonal background is roughly shared.
 
-Expected `N_CANDIDATE` (same ΔS metric as notebook 04):
-
-| THRESHOLD | candidates |
-|-----------|-----------:|
-| 0.10 | 52 |
-| 0.15 | 30 |
-| 0.20 | 24 |
-| 0.30 | 19 |
-
-Weakening the threshold adds borderline cases but the strong events survive
-every setting. In §8, the local profile shows the saltier, lower-oxygen surface
-layer over a fresher, more oxygenated reference layer.
-
-**6. Find a float with O₂ + Chl/nitrate/BBP and test the reference-layer O₂
-maximum.**
-Use `STRETCH_FLOAT = 6903825` (multi-sensor). Model answer: a subsurface oxygen
-maximum that *co-locates with a chlorophyll maximum and a nitrate drawdown* is
-evidence for biological production; if it sits at the pycnocline with no biology
-signal it's more likely physical. Oxygen saturation and AOU (from co-located
-T/S) would let you check this more rigorously. The full inside/outside-SSL
-multi-variable comparison (with plots) is built out in the capstone, notebook 06.
+**6. Timing of the surface vs reference-layer oxygen drops (§5).**
+Open exploration: the surface-oxygen drop lines up with the salinity events, but
+the *reference-layer* oxygen sometimes appears to drop a little later. Worth
+*noticing and describing* (could an expanding cap gradually affect the layer
+below?), but the record cannot prove it — a question for discussion, not a
+result.

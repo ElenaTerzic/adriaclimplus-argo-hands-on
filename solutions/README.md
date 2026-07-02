@@ -31,8 +31,8 @@ result.
 | 00b pandas refresher | `00b_..._solutions.md` | pandas drills |
 | 01 first profiles | `01_..._solutions.md` | region/profile inspection |
 | 02 visualizing core | `02_..._solutions.md` | plot reading |
-| 03 BGC intro | `03_..._solutions.md` | QC + sensor coverage |
-| 04 surface salinity | `04_..._solutions.md` | threshold + robustness |
+| 03 surface salinity | `03_..._solutions.md` | threshold + robustness |
+| 04 BGC intro | `04_..._solutions.md` | QC + sensor coverage |
 | 05 link salinity & BGC | `05_..._solutions.md` | ΔS vs oxygen |
 | 06 SSL capstone | `06_..._solutions.md` | detector + validation |
 

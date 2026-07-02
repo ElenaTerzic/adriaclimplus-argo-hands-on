@@ -9,7 +9,7 @@ Numbers are for WMO `6903822` (259 profiles) on the bundled backup.
 
 ## Interpretation Check
 
-**1. In which season do SSLs occur? Does it match notebooks 02/04?**
+**1. In which season do SSLs occur? Does it match notebooks 02/03?**
 **Summer–autumn.** At the default complexity (0.02), 83 of 89 SSLs fall in JJA
 (42) and SON (41); only 4 in DJF and 2 in MAM. This matches the warm,
 evaporative, stratified picture from notebooks 02 and 04 — SSLs are a
@@ -24,7 +24,10 @@ rarely binding.
 **Yes, clearly.** Surface O₂ (0–10 dbar) median is **207.6 µmol kg⁻¹ inside SSLs
 vs 227.1 outside**; ΔO₂ (surface − reference) is **−35.8 inside vs −1.2
 outside**. The salty cap is both lower-oxygen at the surface and sits over
-relatively oxygen-rich subsurface water.
+relatively oxygen-rich subsurface water. *(Caveat: these pool all seasons; since
+SSLs are summer-only and summer O₂ is naturally lower, part of the surface-O₂ gap
+is the seasonal cycle. ΔO₂, differenced within each profile, is the more robust
+of the two measures.)*
 
 **4. How much does the count change between complexity 0.02 and 0.10? Which
 season is most affected?**
@@ -33,11 +36,12 @@ then saturates. The added detections are almost all in **summer/autumn** (JJA
 42→47, SON 41→47); DJF/MAM stay at 4/2. So loosening the complexity gate admits
 a few more borderline *summer* caps but does not change the seasonality.
 
-**5. Does surface chlorophyll differ inside vs outside SSLs?**
-On the multi-sensor float `6903825`, surface Chl (0–20 dbar) median is **0.036
-mg m⁻³ inside SSLs vs 0.138 outside** — lower inside, consistent with a
-nutrient-poor stratified cap. To *claim a mechanism* you'd need nitrate, mixed-
-layer depth, and ideally repeat sampling, not chlorophyll alone.
+**5. Why is a pooled SSL-vs-non-SSL oxygen boxplot hard to interpret, and what is fairer?**
+Because SSLs occur only in summer, while the non-SSL group is dominated by winter
+profiles that are naturally higher in oxygen (winter mixing) — so a pooled boxplot
+conflates the SSL effect with the seasonal cycle. A fairer comparison restricts to
+a single season (e.g. summer-only), or uses ΔO₂ (differenced within each profile)
+rather than raw surface oxygen.
 
 ---
 
@@ -93,10 +97,9 @@ occurrence varies with how much of the region is the deep, salinifying pit
 versus fresher shelf water — the regional run shows the feature is not unique to
 one float.
 
-**6. Bring in nitrate or backscatter (§8) and judge the biological picture.**
-Add NITRATE/BBP700 for `6903825` (as the CHLA panel does). Model answer: lower
-surface Chl *and* low nitrate inside SSLs would point to a nutrient-starved
-stratified cap (physical control); elevated BBP without Chl would not support
-production. The honest conclusion is that the multi-variable picture is
-*consistent with* a stratified low-biology cap but does not prove a mechanism
-from float data alone.
+**6. Restrict the oxygen comparison to summer profiles only.**
+Filter both groups to summer (JJA, or summer–autumn) before comparing surface O₂
+and ΔO₂ inside vs outside SSLs. If the contrast largely *survives* within-season,
+that is stronger evidence the cap itself matters; if it mostly *disappears*, the
+pooled result was mostly the seasonal cycle. Either way, report it cautiously —
+one float, one region.
