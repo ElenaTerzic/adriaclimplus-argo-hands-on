@@ -59,8 +59,8 @@ By the end of the hands-on, students should be able to:
 │   ├── 00b_pandas_refresher.ipynb
 │   ├── 01_argopy_first_profiles.ipynb
 │   ├── 02_visualizing_core_argo.ipynb
-│   ├── 03_bgc_argo_intro.ipynb
-│   ├── 04_detect_surface_salinity_anomalies.ipynb
+│   ├── 03_detect_surface_salinity_anomalies.ipynb
+│   ├── 04_bgc_argo_intro.ipynb
 │   ├── 05_link_salinity_and_bgc.ipynb
 │   ├── 06_surface_saline_lakes.ipynb
 │   └── 07_group_project_template.ipynb

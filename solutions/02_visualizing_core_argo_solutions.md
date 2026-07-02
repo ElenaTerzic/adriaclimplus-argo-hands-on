@@ -24,7 +24,7 @@ it shows how the vertical structure changes cycle to cycle.
 **Do the data look dense enough for event detection?**
 Yes for this float — a multi-year record with regular cycles and good vertical
 sampling in the upper 200 dbar is enough to define and test a near-surface event
-rule (which is exactly what notebook 04 does). Sparse or gappy floats would not
+rule (which is exactly what notebook 03 does). Sparse or gappy floats would not
 be.
 
 ---

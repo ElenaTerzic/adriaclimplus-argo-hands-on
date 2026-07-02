@@ -1,4 +1,4 @@
-# 03 — BGC-Argo Intro — Solution Key
+# 04 — BGC-Argo Intro — Solution Key
 
 Snippets assume the notebook ran top to bottom: `bgc_raw`, `filter_bgc_variable`,
 `BGC_STRICT_QC_FLAGS`, `BGC_VIEWER_GREEN_QC_FLAGS`, `PROFILE_VARIABLE` (`"DOXY"`),
@@ -57,8 +57,7 @@ Expected for `6903822` **DOXY** (bundled backup): **raw = strict = viewer =
 `1`/`2`), so adding `5`/`8` changes nothing. The teaching point lands harder on
 the multi-sensor float: `6903825` **CHLA** gives strict = **95,412** vs viewer =
 **114,818** — chlorophyll is delivered adjusted, so ~19k good points carry flag
-`5`/`8` and a strict filter throws them away. (This is exactly the bug fixed in
-notebook 06's chlorophyll panel.)
+`5`/`8` and a strict filter throws them away. (The multi-sensor float 6903825 in §7–8 shows the same effect for chlorophyll.)
 
 **4. Describe one strong-coverage oxygen cycle in words.**
 Pick a cycle with many strict-QC levels from surface to depth and describe its

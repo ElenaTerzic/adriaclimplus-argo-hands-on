@@ -55,10 +55,15 @@ word. Terms are grouped roughly in the order you meet them.
 ## Quality control (QC)
 
 - **QC flags** — each measurement carries a flag: `1` good, `2` probably good,
-  `3` probably bad, `4` bad, `5` changed, `8` interpolated, `9` missing.
+  `3` probably bad, `4` bad, `5` changed (a correction was applied — e.g. a
+  non-photochemical-quenching correction for chlorophyll), `8` interpolated /
+  estimated (e.g. high-latitude interpolation of position and time, common for
+  floats under sea ice), `9` missing. Accepting `5`/`8` (the "viewer-like" set)
+  is a deliberate, variable-aware choice, not a claim that they are always as
+  good as measured values.
 - **Why we filter to `1` and `2`** — these are the safe "use it" values for analysis.
   The BGC-Argo web viewer often *shows* `1/2/5/8` together, which is why it can look
-  denser than our QC-filtered notebooks (see notebook 03).
+  denser than our QC-filtered notebooks (see notebook 04).
 - **Data mode** — `R` real-time (automated), `A` adjusted, `D` delayed-mode
   (expert-reviewed, best quality).
 

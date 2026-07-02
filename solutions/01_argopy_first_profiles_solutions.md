@@ -47,7 +47,7 @@ print(f"surface {surf:.3f} - reference {ref:.3f} = {surf - ref:+.3f}")
 
 Model answer: report the sign. A *positive* difference means the near-surface
 layer is **saltier** than the shallow subsurface — the seed of the
-surface-saline-lake idea developed in notebook 04. Most winter/mixed profiles
+surface-saline-lake idea developed in notebook 03. Most winter/mixed profiles
 come out near zero; summer profiles are where positive values appear.
 
 **4. Make one figure you'd show the group.**
