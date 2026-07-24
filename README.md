@@ -64,7 +64,8 @@ By the end of the hands-on, students should be able to:
 │   ├── 04_bgc_argo_intro.ipynb
 │   ├── 05_link_salinity_and_bgc.ipynb
 │   ├── 06_surface_saline_lakes.ipynb
-│   └── 07_group_project_template.ipynb
+│   ├── 07_group_project_template.ipynb
+│   └── fetch_your_own_data.ipynb   # recipe: fetch T/S/O2 for your own float or region
 ├── data/
 │   └── README.md
 ├── figures/
