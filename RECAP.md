@@ -39,8 +39,10 @@ they carry an oxygen signal.
 
 Beyond this course, the natural next steps are:
 
-- **Separate physics from biology** with *AOU* ("missing oxygen" compared with
-  what the water could hold) — this removes the warm-water effect.
+- **Separate physics from biology** with *AOU*. Part of the SSL oxygen drop is
+  just warm water holding less; AOU ("missing oxygen" versus what the water could
+  hold) removes that ceiling and leaves the part biology and mixing control. (See
+  `CONCEPTS.md` for what oxygen saturation and AOU mean.)
 - **Look at the stratification** directly — how strongly each cap is layered, and
   whether temperature or salt sets its density.
 - **Bring in the other BGC variables** — chlorophyll, nitrate, light — the
