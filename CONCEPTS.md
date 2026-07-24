@@ -38,8 +38,14 @@ word. Terms are grouped roughly in the order you meet them.
 
 - **DOXY** — dissolved oxygen (µmol kg⁻¹).
 - **Oxygen saturation** — `100 × DOXY / O₂_solubility`; above 100 % is supersaturated.
-- **AOU** (apparent oxygen utilisation) — `O₂_solubility − DOXY`; positive means oxygen
-  is below saturation (e.g. consumed by respiration).
+  Intuition: the share of the water's oxygen "ceiling" that is actually filled. That
+  ceiling (solubility) is set mainly by **temperature** — warm water holds less, the
+  flat-warm-soda effect — with a small salinity term.
+- **AOU** (apparent oxygen utilisation) — `O₂_solubility − DOXY`; the **"missing oxygen"**
+  below the ceiling. `≈ 0` means a low reading is *just* warm water (physics); *positive*
+  means something removed it (respiration, or no resupply from the surface). It is the
+  tool that tells a physical low-oxygen reading apart from a real biological / ventilation
+  loss.
 - **CHLA** — chlorophyll-a fluorescence (mg m⁻³); a proxy for phytoplankton.
 - **BBP700** — particle backscattering at 700 nm (m⁻¹); a proxy for particle load.
 - **NITRATE** — nitrate concentration (µmol kg⁻¹); a nutrient.
