@@ -558,6 +558,86 @@ def load_bgc_float_with_fallback(
     return sample_df, fallback
 
 
+def load_core_and_oxygen_together(
+    wmo: int | str,
+    project_root: str | Path | None = None,
+    src: str = "erddap",
+    api_timeout: int | None = None,
+    trust_env: bool | None = None,
+    oxygen_param: str = "DOXY",
+    min_live_rows: int = 1,
+    min_live_profiles: int = 1,
+) -> tuple[Any | None, str]:
+    """Load temperature, salinity, pressure AND oxygen for one float in a single aligned request.
+
+    A BGC-Argo fetch already carries the physical core variables (``TEMP``, ``PSAL``,
+    ``PRES``) next to the requested BGC parameter, so one request returns them all on the
+    *same* profiles and levels — no separate core + BGC download to line up afterwards.
+    Offline (or when a live request is truncated), the same table is rebuilt by joining the
+    bundled core (T/S) and BGC (oxygen) backups on float / cycle / pressure.
+
+    Returns ``(dataframe, message)``. The dataframe has ``PLATFORM_NUMBER``,
+    ``CYCLE_NUMBER``, ``TIME``, ``LATITUDE``, ``LONGITUDE``, ``PRES``, ``TEMP``, ``PSAL``,
+    ``oxygen_param`` and the matching ``*_QC`` columns.
+
+    This is a standalone convenience helper; the existing ``load_core_float_with_fallback``
+    and ``load_bgc_float_with_fallback`` loaders are unchanged.
+    """
+    import pandas as pd
+
+    def _combine_backups(reason: str) -> tuple[Any | None, str]:
+        core_df, _ = load_core_float_backup(wmo, project_root=project_root)
+        bgc_df, _ = load_bgc_float_backup(wmo, params=[oxygen_param], project_root=project_root)
+        if core_df is None or bgc_df is None:
+            return None, f"{reason}\nNo bundled core + BGC backup available for float {wmo}."
+        keys = ["PLATFORM_NUMBER", "CYCLE_NUMBER", "PRES"]
+        oxygen_columns = [c for c in [*keys, oxygen_param, f"{oxygen_param}_QC"] if c in bgc_df]
+        combined = core_df.merge(bgc_df[oxygen_columns], on=keys, how="left")
+        return combined, (
+            f"{reason}\n"
+            f"Using bundled core + BGC backups joined on float/cycle/pressure for float {wmo} "
+            f"({len(combined):,} rows with T, S, PRES + {oxygen_param})."
+        )
+
+    if _force_teaching_sample():
+        return _combine_backups(
+            f"Combining T/S/{oxygen_param} from bundled backups because ADRIACLIMPLUS_FORCE_SAMPLE=1"
+        )
+
+    setup_course_environment(project_root, api_timeout=api_timeout, trust_env=trust_env)
+    try:
+        from argopy import DataFetcher as ArgoDataFetcher
+
+        dataset = ArgoDataFetcher(src=src, ds="bgc", params=[oxygen_param]).float(int(wmo)).to_xarray()
+        keep = [
+            "PLATFORM_NUMBER", "CYCLE_NUMBER", "TIME", "LATITUDE", "LONGITUDE",
+            "PRES", "PRES_QC", "TEMP", "TEMP_QC", "PSAL", "PSAL_QC",
+            oxygen_param, f"{oxygen_param}_QC",
+        ]
+        available = [name for name in keep if name in dataset]
+        live = dataset[available].to_dataframe().reset_index(drop=True)
+        live["TIME"] = pd.to_datetime(live["TIME"], errors="coerce", format="mixed")
+        live["PLATFORM_NUMBER"] = live["PLATFORM_NUMBER"].astype(str)
+        live["CYCLE_NUMBER"] = live["CYCLE_NUMBER"].astype(int)
+        for column in ["PRES", "TEMP", "PSAL", "LATITUDE", "LONGITUDE", oxygen_param]:
+            if column in live:
+                live[column] = pd.to_numeric(live[column], errors="coerce")
+        live = live.sort_values(["PLATFORM_NUMBER", "CYCLE_NUMBER", "PRES"]).reset_index(drop=True)
+    except Exception as exc:
+        return _combine_backups(f"Live BGC-Argo request failed: {type(exc).__name__}: {exc}")
+
+    live_profiles = live[["PLATFORM_NUMBER", "CYCLE_NUMBER"]].drop_duplicates().shape[0]
+    if len(live) >= min_live_rows and live_profiles >= min_live_profiles:
+        return live, (
+            f"Live BGC-Argo request (T, S, PRES + {oxygen_param}) for float {wmo} "
+            f"succeeded with {len(live):,} measurement rows."
+        )
+    return _combine_backups(
+        f"Live BGC-Argo float {wmo} request was below the teaching coverage threshold "
+        f"({len(live):,} rows, {live_profiles:,} profiles)."
+    )
+
+
 def argo_dataset_to_dataframe(ds: Any):
     """Convert an ArgoPy xarray Dataset to a tidy dataframe."""
     keep = [
