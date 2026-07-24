@@ -559,7 +559,8 @@ def load_bgc_float_with_fallback(
 
 
 def load_core_and_oxygen_together(
-    wmo: int | str,
+    wmo: int | str | None = None,
+    box: list[Any] | None = None,
     project_root: str | Path | None = None,
     src: str = "erddap",
     api_timeout: int | None = None,
@@ -568,23 +569,72 @@ def load_core_and_oxygen_together(
     min_live_rows: int = 1,
     min_live_profiles: int = 1,
 ) -> tuple[Any | None, str]:
-    """Load temperature, salinity, pressure AND oxygen for one float in a single aligned request.
+    """Load temperature, salinity, pressure AND oxygen in a single aligned request.
 
     A BGC-Argo fetch already carries the physical core variables (``TEMP``, ``PSAL``,
     ``PRES``) next to the requested BGC parameter, so one request returns them all on the
     *same* profiles and levels — no separate core + BGC download to line up afterwards.
-    Offline (or when a live request is truncated), the same table is rebuilt by joining the
-    bundled core (T/S) and BGC (oxygen) backups on float / cycle / pressure.
+
+    Pass **exactly one** of:
+
+    - ``wmo`` — a single float. Works offline: if a live request fails or is truncated
+      (or ``ADRIACLIMPLUS_FORCE_SAMPLE=1``), the same table is rebuilt by joining the
+      bundled core (T/S) and BGC (oxygen) backups on float / cycle / pressure.
+    - ``box`` — a region and time span
+      ``[lon_min, lon_max, lat_min, lat_max, pres_min, pres_max, "start", "end"]``.
+      **Live only** — a region has no float-specific offline backup.
 
     Returns ``(dataframe, message)``. The dataframe has ``PLATFORM_NUMBER``,
     ``CYCLE_NUMBER``, ``TIME``, ``LATITUDE``, ``LONGITUDE``, ``PRES``, ``TEMP``, ``PSAL``,
-    ``oxygen_param`` and the matching ``*_QC`` columns.
-
-    This is a standalone convenience helper; the existing ``load_core_float_with_fallback``
-    and ``load_bgc_float_with_fallback`` loaders are unchanged.
+    ``oxygen_param`` and the matching ``*_QC`` columns. Standalone convenience helper; the
+    existing ``load_*_with_fallback`` loaders are unchanged.
     """
     import pandas as pd
 
+    if (wmo is None) == (box is None):
+        raise ValueError("Pass exactly one of wmo=... or box=... .")
+
+    keep = [
+        "PLATFORM_NUMBER", "CYCLE_NUMBER", "TIME", "LATITUDE", "LONGITUDE",
+        "PRES", "PRES_QC", "TEMP", "TEMP_QC", "PSAL", "PSAL_QC",
+        oxygen_param, f"{oxygen_param}_QC",
+    ]
+
+    def _tidy(dataset: Any) -> Any:
+        available = [name for name in keep if name in dataset]
+        out = dataset[available].to_dataframe().reset_index(drop=True)
+        out["TIME"] = pd.to_datetime(out["TIME"], errors="coerce", format="mixed")
+        out["PLATFORM_NUMBER"] = out["PLATFORM_NUMBER"].astype(str)
+        out["CYCLE_NUMBER"] = out["CYCLE_NUMBER"].astype(int)
+        for column in ["PRES", "TEMP", "PSAL", "LATITUDE", "LONGITUDE", oxygen_param]:
+            if column in out:
+                out[column] = pd.to_numeric(out[column], errors="coerce")
+        return out.sort_values(["PLATFORM_NUMBER", "CYCLE_NUMBER", "PRES"]).reset_index(drop=True)
+
+    # --- REGION: live only (no float-specific backup to fall back to) ---
+    if box is not None:
+        if _force_teaching_sample():
+            return None, (
+                "A region request has no float-specific offline backup. Run with live access "
+                "(unset ADRIACLIMPLUS_FORCE_SAMPLE), or pass a single float via wmo=... for the "
+                "bundled offline sample."
+            )
+        setup_course_environment(project_root, api_timeout=api_timeout, trust_env=trust_env)
+        try:
+            from argopy import DataFetcher as ArgoDataFetcher
+
+            dataset = ArgoDataFetcher(src=src, ds="bgc", params=[oxygen_param]).region(list(box)).to_xarray()
+            region = _tidy(dataset)
+        except Exception as exc:
+            return None, f"Live BGC-Argo region request failed: {type(exc).__name__}: {exc}"
+        n_profiles = region[["PLATFORM_NUMBER", "CYCLE_NUMBER"]].drop_duplicates().shape[0]
+        note = "" if (len(region) >= min_live_rows and n_profiles >= min_live_profiles) else " (below the requested coverage threshold)"
+        return region, (
+            f"Live BGC-Argo region request (T, S, PRES + {oxygen_param}) returned "
+            f"{len(region):,} rows across {n_profiles:,} profiles{note}."
+        )
+
+    # --- FLOAT: live, with offline backup fallback ---
     def _combine_backups(reason: str) -> tuple[Any | None, str]:
         core_df, _ = load_core_float_backup(wmo, project_root=project_root)
         bgc_df, _ = load_bgc_float_backup(wmo, params=[oxygen_param], project_root=project_root)
@@ -609,20 +659,7 @@ def load_core_and_oxygen_together(
         from argopy import DataFetcher as ArgoDataFetcher
 
         dataset = ArgoDataFetcher(src=src, ds="bgc", params=[oxygen_param]).float(int(wmo)).to_xarray()
-        keep = [
-            "PLATFORM_NUMBER", "CYCLE_NUMBER", "TIME", "LATITUDE", "LONGITUDE",
-            "PRES", "PRES_QC", "TEMP", "TEMP_QC", "PSAL", "PSAL_QC",
-            oxygen_param, f"{oxygen_param}_QC",
-        ]
-        available = [name for name in keep if name in dataset]
-        live = dataset[available].to_dataframe().reset_index(drop=True)
-        live["TIME"] = pd.to_datetime(live["TIME"], errors="coerce", format="mixed")
-        live["PLATFORM_NUMBER"] = live["PLATFORM_NUMBER"].astype(str)
-        live["CYCLE_NUMBER"] = live["CYCLE_NUMBER"].astype(int)
-        for column in ["PRES", "TEMP", "PSAL", "LATITUDE", "LONGITUDE", oxygen_param]:
-            if column in live:
-                live[column] = pd.to_numeric(live[column], errors="coerce")
-        live = live.sort_values(["PLATFORM_NUMBER", "CYCLE_NUMBER", "PRES"]).reset_index(drop=True)
+        live = _tidy(dataset)
     except Exception as exc:
         return _combine_backups(f"Live BGC-Argo request failed: {type(exc).__name__}: {exc}")
 
@@ -636,7 +673,6 @@ def load_core_and_oxygen_together(
         f"Live BGC-Argo float {wmo} request was below the teaching coverage threshold "
         f"({len(live):,} rows, {live_profiles:,} profiles)."
     )
-
 
 def argo_dataset_to_dataframe(ds: Any):
     """Convert an ArgoPy xarray Dataset to a tidy dataframe."""
