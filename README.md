@@ -52,6 +52,7 @@ By the end of the hands-on, students should be able to:
 ├── README.md
 ├── INSTALL.md
 ├── CONCEPTS.md
+├── RECAP.md            # short wrap-up of what the course found (read at the end)
 ├── environment.yml
 ├── requirements-colab.txt
 ├── notebooks/
